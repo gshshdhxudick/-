@@ -1,0 +1,1911 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>公共・政経 AI復習ノート｜共通テスト対策</title>
+
+  <!-- PWA / モバイルホーム画面追加用メタタグ -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="政経AIノート" />
+  <meta name="theme-color" content="#1e3a8a" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans JP', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col pb-24">
+
+  <!-- ==================== ヘッダー ==================== -->
+  <header class="bg-gradient-to-r from-indigo-900 via-blue-900 to-indigo-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-3.5 sm:px-6 py-3 flex items-center justify-between gap-2">
+      <!-- アプリタイトル -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="bg-white/15 border border-white/20 p-2 rounded-xl shrink-0">
+          <svg class="w-5 h-5 sm:w-6 sm:h-6 text-blue-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-lg font-bold tracking-tight truncate">公共・政経 AI復習ノート</h1>
+          <p class="text-[11px] text-blue-200/85 hidden sm:block">共通テスト 重要用語・ひっかけ対策</p>
+        </div>
+      </div>
+
+      <!-- ヘッダー操作群 -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- 赤シート（暗記モード）トグル -->
+        <button
+          id="redSheetToggle"
+          type="button"
+          aria-pressed="false"
+          class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold transition-all border border-white/20 bg-white/10 hover:bg-white/20 active:scale-95"
+        >
+          <span id="redSheetDot" class="w-2 h-2 rounded-full bg-slate-300 transition-colors"></span>
+          <span>赤シート</span>
+        </button>
+
+        <!-- ホームに追加（独立アプリ化ガイド）ボタン -->
+        <button
+          id="openPwaModalBtn"
+          type="button"
+          class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold border border-blue-300/35 bg-blue-500/25 hover:bg-blue-500/35 text-blue-50 transition-all active:scale-95"
+          title="ホーム画面に追加・独立アプリ化"
+        >
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3" />
+          </svg>
+          <span class="hidden sm:inline">ホームに追加</span>
+        </button>
+
+        <!-- 設定（APIキー・バックアップ）ボタン -->
+        <button
+          id="openSettingsBtn"
+          type="button"
+          aria-label="設定・APIキー・バックアップ"
+          title="設定・APIキー・バックアップ"
+          class="relative p-2 rounded-xl border border-white/20 bg-white/10 hover:bg-white/20 text-white transition-all active:scale-95"
+        >
+          <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.343 3.94c.09-.542.56-.94 1.11-.94h1.093c.55 0 1.02.398 1.11.94l.149.894c.07.424.384.764.78.93.398.164.855.142 1.205-.108l.737-.527a1.125 1.125 0 011.45.12l.773.774c.39.389.44 1.002.12 1.45l-.527.737c-.25.35-.272.806-.107 1.204.165.397.505.71.93.78l.893.15c.543.09.94.56.94 1.109v1.094c0 .55-.397 1.02-.94 1.11l-.893.149c-.425.07-.765.383-.93.78-.165.398-.143.854.107 1.204l.527.738c.32.447.269 1.06-.12 1.45l-.774.773a1.125 1.125 0 01-1.449.12l-.738-.527c-.35-.25-.806-.272-1.203-.107-.397.165-.71.505-.781.929l-.149.894c-.09.542-.56.94-1.11.94h-1.094c-.55 0-1.019-.398-1.11-.94l-.148-.894c-.071-.424-.384-.764-.781-.93-.398-.164-.854-.142-1.204.108l-.738.527c-.447.32-1.06.269-1.45-.12l-.773-.774a1.125 1.125 0 01-.12-1.45l.527-.737c.25-.35.273-.806.108-1.204-.165-.397-.505-.71-.93-.78l-.894-.15c-.542-.09-.94-.56-.94-1.109v-1.094c0-.55.398-1.02.94-1.11l.894-.149c.424-.07.765-.383.93-.78.165-.398.143-.854-.108-1.204l-.526-.738a1.125 1.125 0 01.12-1.45l.773-.773a1.125 1.125 0 011.45-.12l.737.527c.35.25.807.272 1.204.107.397-.165.71-.505.78-.929l.15-.894z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span id="apiKeyStatusDot" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-indigo-900" title="カスタムAPIキー設定済み"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== メインコンテンツ ==================== -->
+  <main class="max-w-5xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-5 flex-1 space-y-4">
+
+    <!-- 学習進捗カード -->
+    <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4">
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-2">
+          <span class="text-sm font-bold text-indigo-950">習得進捗</span>
+          <span id="progressSummary" class="text-xs sm:text-sm font-medium text-slate-500">0 / 0 語</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="aiModeBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-blue-50 text-blue-700 border border-blue-100">
+            Canvas内蔵AI
+          </span>
+          <span id="progressPercent" class="text-base sm:text-lg font-bold text-indigo-600">0%</span>
+        </div>
+      </div>
+      <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+        <div
+          id="progressBar"
+          class="h-full bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full transition-all duration-500 ease-out"
+          style="width: 0%"
+        ></div>
+      </div>
+    </section>
+
+    <!-- 赤シート（暗記モード）案内バナー -->
+    <div id="redSheetBanner" class="hidden bg-rose-50 border border-rose-200 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-rose-800 text-xs sm:text-sm">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-rose-500 text-white font-bold text-xs shrink-0">赤</span>
+        <p class="font-medium">暗記モードON：赤いシートをタップすると意味とポイントをめくれます。</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="revealAllBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white border border-rose-200 hover:bg-rose-100 text-xs font-semibold transition-colors">すべてめくる</button>
+        <button id="hideAllBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white border border-rose-200 hover:bg-rose-100 text-xs font-semibold transition-colors">すべて隠す</button>
+      </div>
+    </div>
+
+    <!-- 検索・ステータス・分野フィルター -->
+    <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-3.5 sm:p-4 space-y-3">
+      <!-- 検索バー -->
+      <div class="relative">
+        <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+        </svg>
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="用語・読み仮名・意味・関連語で検索..."
+          class="w-full pl-11 pr-10 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none text-sm transition-all"
+        />
+        <button
+          id="clearSearchBtn"
+          type="button"
+          aria-label="検索をクリア"
+          class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200/60"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- 学習ステータス切り替えタブ（すべて / 要復習 / 覚えた） -->
+      <div id="statusTabs" class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl" role="tablist" aria-label="学習ステータスフィルター">
+        <button type="button" data-status="all" class="status-tab py-2 px-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">すべて</button>
+        <button type="button" data-status="review" class="status-tab py-2 px-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">要復習</button>
+        <button type="button" data-status="mastered" class="status-tab py-2 px-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">覚えた</button>
+      </div>
+
+      <!-- 分野別フィルター（横スクロール対応） -->
+      <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto pb-1 -mx-1 px-1" role="tablist" aria-label="分野別フィルター">
+        <!-- JSで動的生成 -->
+      </div>
+    </section>
+
+    <!-- 表示件数 -->
+    <div class="flex items-center justify-between text-xs text-slate-500 px-1">
+      <p id="resultCount">表示中：0件</p>
+      <button id="clearFiltersInlineBtn" type="button" class="hidden text-indigo-600 font-semibold hover:underline">条件をリセット</button>
+    </div>
+
+    <!-- 単語カード一覧 -->
+    <section id="cardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <!-- JSで動的生成 -->
+    </section>
+
+    <!-- 空状態 -->
+    <div id="emptyState" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-8 sm:p-10 text-center space-y-3">
+      <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 mx-auto flex items-center justify-center">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <p class="text-base font-bold text-slate-700">該当するカードがありません</p>
+      <p class="text-xs sm:text-sm text-slate-500">検索条件を変えるか、右下の「＋ AIで追加」から新しい用語を追加してみてください。</p>
+      <button id="clearFiltersBtn" type="button" class="inline-flex items-center px-4 py-2.5 rounded-xl bg-indigo-900 hover:bg-indigo-800 text-white text-sm font-semibold transition-colors">
+        フィルターをすべて解除
+      </button>
+    </div>
+
+  </main>
+
+  <!-- ==================== 右下フローティングボタン（＋ AIで追加） ==================== -->
+  <button
+    id="fabAddBtn"
+    type="button"
+    class="fixed bottom-5 right-4 sm:bottom-7 sm:right-7 z-40 flex items-center gap-2 px-4 sm:px-5 py-3.5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-sm shadow-lg shadow-indigo-600/30 transition-all active:scale-95"
+  >
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z" />
+    </svg>
+    <span>＋ AIで追加</span>
+  </button>
+
+  <!-- ==================== モーダル1：追加・編集（AI自動生成 / 手動入力） ==================== -->
+  <div id="addEditModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-slate-900/55 backdrop-blur-sm">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/80">
+        <h2 id="addEditModalTitle" class="text-base sm:text-lg font-bold text-indigo-950">用語を追加</h2>
+        <button id="closeAddEditModalBtn" type="button" aria-label="閉じる" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- モード切替タブ（新規追加時のみ表示） -->
+      <div id="modalModeSwitch" class="px-5 pt-4">
+        <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
+          <button id="tabAiMode" type="button" class="py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-indigo-700 shadow-sm">
+            ✨ AIで自動生成
+          </button>
+          <button id="tabManualMode" type="button" class="py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-800">
+            ✏️ 手動で入力
+          </button>
+        </div>
+      </div>
+
+      <div class="p-5 overflow-y-auto flex-1">
+        <!-- AI自動生成フォーム -->
+        <form id="aiForm" class="space-y-4">
+          <div class="bg-blue-50/80 border border-blue-100 rounded-xl p-3.5 text-xs text-slate-700 leading-relaxed space-y-1">
+            <p class="font-bold text-indigo-800">用語名や間違えたメモを入れるだけでOK！</p>
+            <p>AIが「読み仮名・分野・わかりやすい意味・共通テストのひっかけポイント・関連語」を自動作成します。改行や「、」で区切ると<strong>複数まとめて一括生成</strong>できます。</p>
+          </div>
+
+          <div>
+            <label for="aiPromptInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              追加したい用語・間違えた内容のメモ <span class="text-rose-500">*</span>
+            </label>
+            <textarea
+              id="aiPromptInput"
+              rows="4"
+              required
+              placeholder="例：&#10;スタグフレーション、検察審査会&#10;帰納的推論と演繹的推論の違い"
+              class="w-full px-3.5 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none text-sm resize-y"
+            ></textarea>
+          </div>
+
+          <!-- クイック入力チップ -->
+          <div class="space-y-1.5">
+            <p class="text-[11px] font-semibold text-slate-400">クイック入力例（タップで入力欄に追加）：</p>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-sample="スタグフレーション" class="sample-chip text-xs px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-600 font-medium transition-colors">＋ スタグフレーション</button>
+              <button type="button" data-sample="検察審査会" class="sample-chip text-xs px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-600 font-medium transition-colors">＋ 検察審査会</button>
+              <button type="button" data-sample="帰納的推論と演繹的推論" class="sample-chip text-xs px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-600 font-medium transition-colors">＋ 帰納的推論と演繹的推論</button>
+              <button type="button" data-sample="ふるさと納税と地方交付税" class="sample-chip text-xs px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-600 font-medium transition-colors">＋ ふるさと納税と地方交付税</button>
+            </div>
+          </div>
+
+          <!-- エラーメッセージ表示 -->
+          <div id="aiErrorBox" class="hidden bg-rose-50 border border-rose-200 text-rose-700 rounded-xl p-3 text-xs leading-relaxed space-y-2">
+            <p id="aiErrorText"></p>
+            <button id="openSettingsFromErrorBtn" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs transition-colors">
+              ⚙️ 設定画面でAPIキーを入力する
+            </button>
+          </div>
+
+          <!-- ローディング表示 -->
+          <div id="aiLoadingBox" class="hidden bg-indigo-50 border border-indigo-100 rounded-xl p-4 flex items-center gap-3">
+            <svg class="w-5 h-5 text-indigo-600 animate-spin shrink-0" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            <div class="text-xs sm:text-sm text-indigo-900 font-medium">
+              <p>AIが共通テスト向けの解説を作成中...</p>
+              <p class="text-[11px] text-indigo-600 mt-0.5">数秒お待ちください</p>
+            </div>
+          </div>
+
+          <div class="pt-2 flex items-center justify-end gap-2.5 border-t border-slate-100">
+            <button type="button" class="close-add-modal px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">
+              キャンセル
+            </button>
+            <button
+              id="aiSubmitBtn"
+              type="submit"
+              class="flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 shadow-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <span>✨ AIで自動生成して追加</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- 手動入力・編集フォーム -->
+        <form id="manualForm" class="hidden space-y-3.5">
+          <input type="hidden" id="termIdInput" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="termNameInput" class="block text-sm font-semibold text-slate-700 mb-1">
+                用語・テーマ名 <span class="text-rose-500">*</span>
+              </label>
+              <input
+                id="termNameInput"
+                type="text"
+                required
+                placeholder="例：スタグフレーション"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none text-sm"
+              />
+            </div>
+
+            <div>
+              <label for="termReadingInput" class="block text-sm font-semibold text-slate-700 mb-1">
+                読み仮名
+              </label>
+              <input
+                id="termReadingInput"
+                type="text"
+                placeholder="例：すたぐふれーしょん"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none text-sm"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="termCategoryInput" class="block text-sm font-semibold text-slate-700 mb-1">
+              分野 <span class="text-rose-500">*</span>
+            </label>
+            <select
+              id="termCategoryInput"
+              required
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none text-sm"
+            >
+              <option value="経済・金融">経済・金融</option>
+              <option value="政治・法">政治・法</option>
+              <option value="国際">国際</option>
+              <option value="公共・倫理">公共・倫理</option>
+              <option value="労働・社会">労働・社会</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="termMeaningInput" class="block text-sm font-semibold text-slate-700 mb-1">
+              わかりやすい意味（1〜2文） <span class="text-rose-500">*</span>
+            </label>
+            <textarea
+              id="termMeaningInput"
+              rows="3"
+              required
+              placeholder="高校生向けに簡潔でわかりやすい意味を入力..."
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none text-sm resize-y"
+            ></textarea>
+          </div>
+
+          <div>
+            <label for="termExamPointInput" class="block text-sm font-semibold text-slate-700 mb-1">
+              共通テストのひっかけ・出題ポイント
+            </label>
+            <textarea
+              id="termExamPointInput"
+              rows="3"
+              placeholder="〇〇との違いに注意！など狙われやすいポイント..."
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none text-sm resize-y"
+            ></textarea>
+          </div>
+
+          <div>
+            <label for="termRelatedInput" class="block text-sm font-semibold text-slate-700 mb-1">
+              関連語（カンマ「,」または読点「、」区切り）
+            </label>
+            <input
+              id="termRelatedInput"
+              type="text"
+              placeholder="例：インフレーション, 石油危機, 失業率"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none text-sm"
+            />
+          </div>
+
+          <div class="pt-2 flex items-center justify-end gap-2.5 border-t border-slate-100">
+            <button type="button" class="close-add-modal px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">
+              キャンセル
+            </button>
+            <button
+              type="submit"
+              class="px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition-colors"
+            >
+              保存する
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== モーダル2：ホーム画面に追加＆独立アプリ化（3ステップガイド） ==================== -->
+  <div id="pwaModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-slate-900/55 backdrop-blur-sm">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/80">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-indigo-900 text-white flex items-center justify-center text-xs font-bold">政</span>
+          <h2 class="text-base font-bold text-indigo-950">スマホで独立アプリ化する3ステップ</h2>
+        </div>
+        <button id="closePwaModalBtn" type="button" aria-label="閉じる" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 overflow-y-auto text-sm text-slate-700">
+        <!-- Android/Chrome 直接インストールボタン（独立URLで対応時のみ表示） -->
+        <div id="pwaInstallBox" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-2.5 text-center">
+          <p class="text-xs font-semibold text-emerald-900">このブラウザはワンタップでホーム画面に追加できます！</p>
+          <button
+            id="pwaInstallBtn"
+            type="button"
+            class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition-colors"
+          >
+            📲 アプリをホーム画面にインストール
+          </button>
+        </div>
+
+        <p class="text-xs text-slate-500 leading-relaxed">
+          Gemini画面のまま「ホーム画面に追加」するとGemini本体が登録されてしまいます。以下の3ステップで<strong>自分専用の独立アプリ</strong>としてホーム画面に置けて、AI自動生成もそのまま使えます。
+        </p>
+
+        <!-- ステップ1：index.htmlをダウンロード -->
+        <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold shrink-0">1</span>
+            <h3 class="font-bold text-indigo-950 text-sm">このアプリを <code class="px-1.5 py-0.5 bg-white rounded text-indigo-700">index.html</code> で保存</h3>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            下のボタンを押してファイルをスマホに保存します。（※APIキーや個人データは含まれない安全設計です）
+          </p>
+          <button
+            id="downloadHtmlBtn"
+            type="button"
+            class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-sm transition-all active:scale-95 flex items-center justify-center gap-2"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+            <span>index.html をダウンロード</span>
+          </button>
+        </div>
+
+        <!-- ステップ2：GitHub Pagesにアップしてホーム画面に追加 -->
+        <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 space-y-2">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-bold shrink-0">2</span>
+            <h3 class="font-bold text-indigo-950 text-sm">GitHub Pagesに公開してホーム画面に追加</h3>
+          </div>
+          <ol class="list-decimal list-inside space-y-1.5 text-xs text-slate-600 leading-relaxed">
+            <li>スマホのブラウザで <a href="https://github.com/" target="_blank" rel="noopener noreferrer" class="text-blue-600 font-semibold underline">GitHub</a> を開き、Publicリポジトリを作成して <code class="px-1 bg-slate-200/70 rounded">index.html</code> をアップロードします。</li>
+            <li>リポジトリの <strong>Settings → Pages</strong> で Branch を <code class="px-1 bg-slate-200/70 rounded">main</code> にして Save を押すと、専用URLが発行されます。</li>
+            <li>そのURLを開き、iPhone（Safari）は<strong>共有 → ホーム画面に追加</strong>、Android（Chrome）は<strong>︙ → ホーム画面に追加</strong>で完了！</li>
+          </ol>
+        </div>
+
+        <!-- ステップ3：無料APIキーを設定に貼る -->
+        <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-bold shrink-0">3</span>
+            <h3 class="font-bold text-indigo-950 text-sm">無料APIキーを設定してAI生成をONにする</h3>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="text-blue-600 font-semibold underline">Google AI Studio</a> にGoogleアカウントでログインし、無料の <strong>Gemini APIキー</strong> を発行して、このアプリの右上「⚙️ 設定」に貼り付ければ、独立アプリでもAI自動生成が使えます！
+          </p>
+          <button
+            id="openSettingsFromPwaBtn"
+            type="button"
+            class="w-full py-2 px-3 rounded-xl bg-white hover:bg-slate-100 text-indigo-700 border border-indigo-200 font-bold text-xs transition-colors"
+          >
+            ⚙️ 今すぐ設定画面（APIキー入力）を開く
+          </button>
+        </div>
+
+        <button id="closePwaModalFooterBtn" type="button" class="w-full py-2.5 rounded-xl bg-indigo-950 hover:bg-indigo-900 text-white font-semibold text-sm transition-colors">
+          閉じる
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== モーダル3：設定・APIキー・データ管理 ==================== -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-slate-900/55 backdrop-blur-sm">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl w-full max-w-md max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/80">
+        <h2 class="text-base font-bold text-indigo-950">設定・APIキー・バックアップ</h2>
+        <button id="closeSettingsModalBtn" type="button" aria-label="閉じる" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-5 overflow-y-auto">
+        <!-- Gemini APIキー設定（外部ホスト用） -->
+        <div class="space-y-2.5 bg-indigo-50/60 border border-indigo-100 rounded-2xl p-4">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-indigo-950">🔑 Gemini APIキー設定</h3>
+            <span id="settingsApiBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-slate-200 text-slate-600">未設定（Canvas内蔵）</span>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            GitHub Pages等の外部URLでAI自動生成を使う場合は、<a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="text-blue-600 font-semibold underline">Google AI Studio</a> の無料APIキーをここに保存してください（この端末のブラウザ内にのみ保存されます）。
+          </p>
+          <div class="relative">
+            <input
+              id="apiKeyInput"
+              type="password"
+              autocomplete="off"
+              placeholder="AIzaSy..."
+              class="w-full pl-3.5 pr-12 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none text-xs sm:text-sm font-mono"
+            />
+            <button
+              id="toggleApiKeyVisBtn"
+              type="button"
+              class="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-1 text-[11px] font-semibold text-slate-500 hover:text-slate-800 rounded-lg"
+            >
+              表示
+            </button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="saveApiKeyBtn" type="button" class="flex-1 py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-colors">
+              APIキーを保存
+            </button>
+            <button id="clearApiKeyBtn" type="button" class="py-2 px-3 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold transition-colors">
+              削除
+            </button>
+          </div>
+        </div>
+
+        <!-- 独立アプリ化（index.htmlダウンロード） -->
+        <div class="space-y-2 pt-3 border-t border-slate-100">
+          <h3 class="text-sm font-bold text-indigo-950">📲 独立アプリ化（GitHub Pages公開）</h3>
+          <p class="text-xs text-slate-500">スマホのホーム画面に専用アイコンで追加するためのファイル保存と手順ガイドです。</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="downloadHtmlFromSettingsBtn" type="button" class="py-2.5 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold transition-colors">
+              ⬇️ index.html保存
+            </button>
+            <button id="openPwaFromSettingsBtn" type="button" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors">
+              📖 公開手順を見る
+            </button>
+          </div>
+        </div>
+
+        <!-- バックアップ（エクスポート / インポート） -->
+        <div class="space-y-2 pt-3 border-t border-slate-100">
+          <h3 class="text-sm font-bold text-indigo-950">💾 カードデータのバックアップ・復元</h3>
+          <p class="text-xs text-slate-500">登録した単語カードや習得状況をJSON形式で保存・引き継ぎできます。</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="exportJsonFileBtn" type="button" class="py-2.5 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold transition-colors">
+              📥 JSON保存
+            </button>
+            <button id="copyJsonBtn" type="button" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors">
+              📋 JSONコピー
+            </button>
+          </div>
+          <label class="block w-full py-2.5 px-4 rounded-xl border border-dashed border-slate-300 hover:border-indigo-400 hover:bg-indigo-50/40 text-center text-xs font-semibold text-slate-600 cursor-pointer transition-colors">
+            <span>📂 JSONファイルを選択して復元</span>
+            <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+
+        <!-- 初期データリセット -->
+        <div class="space-y-2 pt-3 border-t border-slate-100">
+          <h3 class="text-sm font-bold text-rose-700">データの初期化</h3>
+          <button id="resetDataBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition-colors">
+            初期データ（5語）にリセット
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== モーダル4：確認ダイアログ（alert/confirm代替） ==================== -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/55 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-5 space-y-4">
+      <div class="space-y-1.5">
+        <h3 id="confirmTitle" class="text-base font-bold text-indigo-950">確認</h3>
+        <p id="confirmMessage" class="text-sm text-slate-600 leading-relaxed"></p>
+      </div>
+      <div class="flex items-center justify-end gap-2.5 pt-1">
+        <button id="confirmCancelBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">
+          キャンセル
+        </button>
+        <button id="confirmOkBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 transition-colors">
+          実行する
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== トースト通知 ==================== -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-2 transition-all duration-300 bg-slate-900/95 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 max-w-[90vw]"
+  >
+    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+    <span id="toastMessage" class="truncate">保存しました</span>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ==========================================
+      // 1. PWAアイコン（SVGデータURI）＆ manifest.json 動的生成
+      // ==========================================
+      function setupPwaAssets() {
+        try {
+          // SVGアイコンを作成してデータURI化
+          const svgIcon = `
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+              <defs>
+                <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#1e3a8a"/>
+                  <stop offset="100%" stop-color="#4f46e5"/>
+                </linearGradient>
+              </defs>
+              <rect width="512" height="512" rx="112" fill="url(#g)"/>
+              <rect x="44" y="44" width="424" height="424" rx="84" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="10"/>
+              <text x="256" y="238" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-weight="700" font-size="168">政経</text>
+              <text x="256" y="366" text-anchor="middle" fill="#bfdbfe" font-family="sans-serif" font-weight="700" font-size="68" letter-spacing="6">AI NOTE</text>
+            </svg>
+          `.trim();
+          const svgDataUri = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+
+          // iOSホーム画面用にPNGデータURIもCanvasから生成（iOSはSVGのapple-touch-iconを無視する場合があるため）
+          const createPngIcon = (size) => {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            const grad = ctx.createLinearGradient(0, 0, size, size);
+            grad.addColorStop(0, '#1e3a8a');
+            grad.addColorStop(1, '#4f46e5');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, size, size);
+
+            ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+            ctx.lineWidth = Math.max(4, size * 0.025);
+            const pad = size * 0.09;
+            ctx.strokeRect(pad, pad, size - pad * 2, size - pad * 2);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.font = `bold ${Math.round(size * 0.33)}px "Noto Sans JP", sans-serif`;
+            ctx.fillText('政経', size / 2, size * 0.44);
+
+            ctx.fillStyle = '#bfdbfe';
+            ctx.font = `bold ${Math.round(size * 0.135)}px Inter, sans-serif`;
+            ctx.fillText('AI NOTE', size / 2, size * 0.74);
+
+            return canvas.toDataURL('image/png');
+          };
+
+          const png192 = createPngIcon(192);
+          const png512 = createPngIcon(512);
+
+          // apple-touch-icon
+          const appleLink = document.createElement('link');
+          appleLink.rel = 'apple-touch-icon';
+          appleLink.href = png192;
+          appleLink.setAttribute('data-dynamic-pwa', 'true');
+          document.head.appendChild(appleLink);
+
+          // favicon (SVG)
+          const favLink = document.createElement('link');
+          favLink.rel = 'icon';
+          favLink.type = 'image/svg+xml';
+          favLink.href = svgDataUri;
+          favLink.setAttribute('data-dynamic-pwa', 'true');
+          document.head.appendChild(favLink);
+
+          // manifest.json を Blob URL で生成
+          const manifest = {
+            name: '公共・政経 AI復習ノート',
+            short_name: '政経AIノート',
+            description: '大学入学共通テスト「公共、政治・経済」の重要用語をAI解説付きで復習できる単語帳アプリ',
+            start_url: '.',
+            display: 'standalone',
+            background_color: '#f8fafc',
+            theme_color: '#1e3a8a',
+            icons: [
+              { src: png192, sizes: '192x192', type: 'image/png' },
+              { src: png512, sizes: '512x512', type: 'image/png' },
+              { src: svgDataUri, sizes: 'any', type: 'image/svg+xml' }
+            ]
+          };
+          const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+          const manifestUrl = URL.createObjectURL(manifestBlob);
+          const manifestLink = document.createElement('link');
+          manifestLink.rel = 'manifest';
+          manifestLink.href = manifestUrl;
+          manifestLink.setAttribute('data-dynamic-pwa', 'true');
+          document.head.appendChild(manifestLink);
+        } catch (err) {
+          console.error('PWA設定エラー:', err);
+        }
+      }
+
+      // ==========================================
+      // 2. 定数・初期データ定義
+      // ==========================================
+      const STORAGE_KEY = 'kyotsu_seikei_ai_review_note_v3';
+      const API_KEY_STORAGE = 'kyotsu_seikei_gemini_api_key';
+
+      const CATEGORIES = ['すべて', '経済・金融', '政治・法', '国際', '公共・倫理', '労働・社会'];
+
+      const CATEGORY_STYLES = {
+        '経済・金融': 'bg-blue-50 text-blue-700 border-blue-200',
+        '政治・法': 'bg-amber-50 text-amber-700 border-amber-200',
+        '国際': 'bg-cyan-50 text-cyan-700 border-cyan-200',
+        '公共・倫理': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        '労働・社会': 'bg-purple-50 text-purple-700 border-purple-200',
+      };
+
+      // 初回起動時にロードされる5語
+      const INITIAL_CARDS = [
+        {
+          id: 'init-1',
+          term: 'マネタリーベース',
+          reading: 'まねたりーべーす',
+          category: '経済・金融',
+          meaning: '中央銀行（日銀）が世の中に直接供給するお金の総量。市中に出回る現金と、金融機関が預ける日銀当座預金の合計を指す。',
+          examPoint: '公開市場操作（国債の売買）で中央銀行が直接増減させる対象はマネタリーベース。市中銀行の貸出しなどを通じて増える「マネーストック」と取り違えないように注意！',
+          related: ['マネーストック', '公開市場操作', '日銀当座預金'],
+          mastered: false
+        },
+        {
+          id: 'init-2',
+          term: 'マネーストック',
+          reading: 'まねーすとっく',
+          category: '経済・金融',
+          meaning: '金融機関から企業や家計など一般の経済主体へ供給されている通貨の総量。現金通貨と預金通貨などを合わせたものを指す。',
+          examPoint: '市中銀行が企業や家計へ貸出しを行うこと（信用創造）を通じて増えるのがポイント。中央銀行が直接供給する「マネタリーベース」との区別が共通テストで頻出。',
+          related: ['マネタリーベース', '信用創造', 'インフレーション'],
+          mastered: false
+        },
+        {
+          id: 'init-3',
+          term: 'メインバンク',
+          reading: 'めいんばんく',
+          category: '経済・金融',
+          meaning: '企業と長期的な取引関係を結び、資金供給や経営支援・監視を担う主力取引銀行のこと。',
+          examPoint: '戦後の高度経済成長期にみられた日本型経営の特徴の一つ。現代のコーポレート・ガバナンス強化策（情報開示や株主代表訴訟の手続簡素化など）ではない点に注意！',
+          related: ['コーポレート・ガバナンス', '株主代表訴訟', '間接金融'],
+          mastered: false
+        },
+        {
+          id: 'init-4',
+          term: 'アイヌ施策推進法（アイヌ民族支援法）',
+          reading: 'あいぬしさくすいしんほう',
+          category: '公共・倫理',
+          meaning: '2019年に制定された法律。アイヌ民族を日本の法律上初めて「先住民族」と明記し、差別禁止や地域振興・文化継承の施策を推進する。',
+          examPoint: '1997年のアイヌ文化振興法に代わって制定された。2020年に北海道白老町に開設された「民族共生象徴空間（ウポポイ）」とセットで確実に押さえよう。',
+          related: ['アイヌ文化振興法', '先住民族', 'ウポポイ'],
+          mastered: false
+        },
+        {
+          id: 'init-5',
+          term: 'アイヌ文化振興法',
+          reading: 'あいぬぶんかしんこうほう',
+          category: '公共・倫理',
+          meaning: '1997年に制定された法律。アイヌ文化の振興と伝統に関する知識の普及啓発を目的として制定された。',
+          examPoint: '【頻出ひっかけ】この法律の時点ではアイヌ民族を「先住民族」とは明記していなかった！先住民族と明記したのは2019年の「アイヌ施策推進法」である点に注意。',
+          related: ['アイヌ施策推進法', '北海道旧土人保護法'],
+          mastered: false
+        }
+      ];
+
+      // ==========================================
+      // 3. 状態管理
+      // ==========================================
+      let cards = loadCards();
+      let userApiKey = loadApiKey();
+      let deferredInstallPrompt = null;
+      let pendingConfirmAction = null;
+      let toastTimer = null;
+
+      const state = {
+        search: '',
+        category: 'すべて',
+        status: 'all', // 'all' | 'review' | 'mastered'
+        redSheetMode: false,
+        revealedIds: new Set(),
+      };
+
+      // ==========================================
+      // 4. DOM要素取得
+      // ==========================================
+      const cardsGrid = document.getElementById('cardsGrid');
+      const emptyState = document.getElementById('emptyState');
+      const categoryTabs = document.getElementById('categoryTabs');
+      const statusTabs = document.getElementById('statusTabs');
+      const searchInput = document.getElementById('searchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+      const clearFiltersBtn = document.getElementById('clearFiltersBtn');
+      const clearFiltersInlineBtn = document.getElementById('clearFiltersInlineBtn');
+      const resultCount = document.getElementById('resultCount');
+
+      // 進捗・AIモード表示
+      const progressSummary = document.getElementById('progressSummary');
+      const progressPercent = document.getElementById('progressPercent');
+      const progressBar = document.getElementById('progressBar');
+      const aiModeBadge = document.getElementById('aiModeBadge');
+      const apiKeyStatusDot = document.getElementById('apiKeyStatusDot');
+
+      // 赤シート
+      const redSheetToggle = document.getElementById('redSheetToggle');
+      const redSheetDot = document.getElementById('redSheetDot');
+      const redSheetBanner = document.getElementById('redSheetBanner');
+      const revealAllBtn = document.getElementById('revealAllBtn');
+      const hideAllBtn = document.getElementById('hideAllBtn');
+
+      // 追加・編集モーダル
+      const fabAddBtn = document.getElementById('fabAddBtn');
+      const addEditModal = document.getElementById('addEditModal');
+      const addEditModalTitle = document.getElementById('addEditModalTitle');
+      const closeAddEditModalBtn = document.getElementById('closeAddEditModalBtn');
+      const modalModeSwitch = document.getElementById('modalModeSwitch');
+      const tabAiMode = document.getElementById('tabAiMode');
+      const tabManualMode = document.getElementById('tabManualMode');
+
+      // AIフォーム
+      const aiForm = document.getElementById('aiForm');
+      const aiPromptInput = document.getElementById('aiPromptInput');
+      const aiErrorBox = document.getElementById('aiErrorBox');
+      const aiErrorText = document.getElementById('aiErrorText');
+      const openSettingsFromErrorBtn = document.getElementById('openSettingsFromErrorBtn');
+      const aiLoadingBox = document.getElementById('aiLoadingBox');
+      const aiSubmitBtn = document.getElementById('aiSubmitBtn');
+
+      // 手動フォーム
+      const manualForm = document.getElementById('manualForm');
+      const termIdInput = document.getElementById('termIdInput');
+      const termNameInput = document.getElementById('termNameInput');
+      const termReadingInput = document.getElementById('termReadingInput');
+      const termCategoryInput = document.getElementById('termCategoryInput');
+      const termMeaningInput = document.getElementById('termMeaningInput');
+      const termExamPointInput = document.getElementById('termExamPointInput');
+      const termRelatedInput = document.getElementById('termRelatedInput');
+
+      // PWA・独立アプリ化モーダル
+      const openPwaModalBtn = document.getElementById('openPwaModalBtn');
+      const pwaModal = document.getElementById('pwaModal');
+      const closePwaModalBtn = document.getElementById('closePwaModalBtn');
+      const closePwaModalFooterBtn = document.getElementById('closePwaModalFooterBtn');
+      const pwaInstallBox = document.getElementById('pwaInstallBox');
+      const pwaInstallBtn = document.getElementById('pwaInstallBtn');
+      const downloadHtmlBtn = document.getElementById('downloadHtmlBtn');
+      const openSettingsFromPwaBtn = document.getElementById('openSettingsFromPwaBtn');
+
+      // 設定モーダル
+      const openSettingsBtn = document.getElementById('openSettingsBtn');
+      const settingsModal = document.getElementById('settingsModal');
+      const closeSettingsModalBtn = document.getElementById('closeSettingsModalBtn');
+      const settingsApiBadge = document.getElementById('settingsApiBadge');
+      const apiKeyInput = document.getElementById('apiKeyInput');
+      const toggleApiKeyVisBtn = document.getElementById('toggleApiKeyVisBtn');
+      const saveApiKeyBtn = document.getElementById('saveApiKeyBtn');
+      const clearApiKeyBtn = document.getElementById('clearApiKeyBtn');
+      const downloadHtmlFromSettingsBtn = document.getElementById('downloadHtmlFromSettingsBtn');
+      const openPwaFromSettingsBtn = document.getElementById('openPwaFromSettingsBtn');
+      const exportJsonFileBtn = document.getElementById('exportJsonFileBtn');
+      const copyJsonBtn = document.getElementById('copyJsonBtn');
+      const importJsonInput = document.getElementById('importJsonInput');
+      const resetDataBtn = document.getElementById('resetDataBtn');
+
+      // 確認モーダル
+      const confirmModal = document.getElementById('confirmModal');
+      const confirmTitle = document.getElementById('confirmTitle');
+      const confirmMessage = document.getElementById('confirmMessage');
+      const confirmCancelBtn = document.getElementById('confirmCancelBtn');
+      const confirmOkBtn = document.getElementById('confirmOkBtn');
+
+      // トースト
+      const toast = document.getElementById('toast');
+      const toastMessage = document.getElementById('toastMessage');
+
+      // ==========================================
+      // 5. localStorage 読み書き
+      // ==========================================
+      function loadCards() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (err) {
+          console.error('カード読み込みエラー:', err);
+        }
+        return JSON.parse(JSON.stringify(INITIAL_CARDS));
+      }
+
+      function saveCards() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
+        } catch (err) {
+          console.error('カード保存エラー:', err);
+          showToast('保存に失敗しました（ストレージ容量をご確認ください）');
+        }
+      }
+
+      function loadApiKey() {
+        try {
+          return (localStorage.getItem(API_KEY_STORAGE) || '').trim();
+        } catch (err) {
+          return '';
+        }
+      }
+
+      function saveApiKey(key) {
+        try {
+          const cleaned = key.trim();
+          if (cleaned) {
+            localStorage.setItem(API_KEY_STORAGE, cleaned);
+          } else {
+            localStorage.removeItem(API_KEY_STORAGE);
+          }
+          userApiKey = cleaned;
+          updateApiKeyUI();
+        } catch (err) {
+          showToast('APIキーの保存に失敗しました');
+        }
+      }
+
+      // ==========================================
+      // 6. ユーティリティ
+      // ==========================================
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg) {
+        toastMessage.textContent = msg;
+        toast.classList.remove('opacity-0', '-translate-y-2');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('opacity-100', 'translate-y-0');
+          toast.classList.add('opacity-0', '-translate-y-2');
+        }, 2800);
+      }
+
+      function openConfirm(title, message, okLabel, onConfirm) {
+        confirmTitle.textContent = title;
+        confirmMessage.textContent = message;
+        confirmOkBtn.textContent = okLabel || '実行する';
+        pendingConfirmAction = onConfirm;
+        confirmModal.classList.remove('hidden');
+      }
+
+      function closeConfirm() {
+        confirmModal.classList.add('hidden');
+        pendingConfirmAction = null;
+      }
+
+      function normalizeCategory(cat) {
+        const valid = ['経済・金融', '政治・法', '国際', '公共・倫理', '労働・社会'];
+        if (valid.includes(cat)) return cat;
+        if (String(cat).includes('経済') || String(cat).includes('金融')) return '経済・金融';
+        if (String(cat).includes('政治') || String(cat).includes('法')) return '政治・法';
+        if (String(cat).includes('国際')) return '国際';
+        if (String(cat).includes('労働') || String(cat).includes('社会')) return '労働・社会';
+        return '公共・倫理';
+      }
+
+      // 現在のアプリをクリーンな index.html としてダウンロード（APIキーは一切含まれない安全設計）
+      function downloadSelfAsIndexHtml() {
+        try {
+          const clone = document.documentElement.cloneNode(true);
+
+          // 動的に挿入されたPWA用linkタグとTailwind生成styleタグを除去
+          clone.querySelectorAll('[data-dynamic-pwa="true"]').forEach((el) => el.remove());
+          const head = clone.querySelector('head');
+          if (head) {
+            head.querySelectorAll('style').forEach((el) => el.remove());
+          }
+
+          // 動的描画領域をクリア
+          const grid = clone.querySelector('#cardsGrid');
+          if (grid) grid.innerHTML = '';
+          const catTabs = clone.querySelector('#categoryTabs');
+          if (catTabs) catTabs.innerHTML = '';
+
+          // すべてのモーダル・バナーを初期の非表示状態に戻す
+          ['#addEditModal', '#pwaModal', '#settingsModal', '#confirmModal', '#redSheetBanner', '#aiErrorBox', '#aiLoadingBox', '#pwaInstallBox'].forEach((sel) => {
+            const el = clone.querySelector(sel);
+            if (el) el.classList.add('hidden');
+          });
+
+          // 入力欄のvalue属性を安全のためクリア
+          clone.querySelectorAll('input, textarea').forEach((el) => {
+            el.removeAttribute('value');
+            if (el.tagName === 'TEXTAREA') el.textContent = '';
+          });
+
+          const htmlText = '<!DOCTYPE html>\n' + clone.outerHTML;
+          const blob = new Blob([htmlText], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'index.html';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+
+          showToast('index.html をダウンロードしました！');
+        } catch (err) {
+          console.error('HTMLダウンロードエラー:', err);
+          showToast('ダウンロードに失敗しました');
+        }
+      }
+
+      // ==========================================
+      // 7. デュアルAI接続（Canvas内蔵 / 外部カスタムAPIキー）
+      // ==========================================
+      async function fetchWithBackoff(url, options, maxRetries = 4) {
+        let delay = 1000;
+        for (let attempt = 0; attempt <= maxRetries; attempt++) {
+          const response = await fetch(url, options);
+          if (response.ok) return response;
+          if ((response.status === 429 || response.status >= 500) && attempt < maxRetries) {
+            await new Promise((resolve) => setTimeout(resolve, delay));
+            delay *= 2;
+            continue;
+          }
+          const errText = await response.text().catch(() => '');
+          throw new Error(`HTTP ${response.status} ${errText ? '- ' + errText.slice(0, 120) : ''}`);
+        }
+      }
+
+      async function generateCardsWithGemini(userInput) {
+        const systemInstruction = `あなたは大学入学共通テスト「公共、政治・経済」のトップ講師です。
+ユーザーが入力した用語名や間違えた内容のメモをもとに、高校生の復習に最適な単語カードデータをJSON配列で生成してください。
+・改行や読点（「、」「,」）などで複数の用語・テーマが入力された場合は、それぞれの用語ごとに別々のカードオブジェクトを配列に作成してください。
+・term は用語名、reading はひらがなの読み仮名にしてください。
+・category は必ず「経済・金融」「政治・法」「国際」「公共・倫理」「労働・社会」の5つのうち最も適切な1つを選んでください。
+・meaning は高校生向けにわかりやすい意味（1〜2文、60〜120文字程度）にしてください。
+・examPoint は共通テストのひっかけ・出題ポイントや対比して覚えるべき語句を具体的に書いてください（70〜140文字程度）。
+・related は関連語・対比語を2〜3個の配列にしてください。`;
+
+        const payload = {
+          contents: [
+            {
+              role: 'user',
+              parts: [{ text: `以下の内容から共通テスト「公共、政治・経済」の復習カードを作成してください。\n\n${userInput}` }]
+            }
+          ],
+          systemInstruction: {
+            parts: [{ text: systemInstruction }]
+          },
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: 'ARRAY',
+              items: {
+                type: 'OBJECT',
+                properties: {
+                  term: { type: 'STRING' },
+                  reading: { type: 'STRING' },
+                  category: { type: 'STRING' },
+                  meaning: { type: 'STRING' },
+                  examPoint: { type: 'STRING' },
+                  related: {
+                    type: 'ARRAY',
+                    items: { type: 'STRING' }
+                  }
+                },
+                required: ['term', 'reading', 'category', 'meaning', 'examPoint', 'related'],
+                propertyOrdering: ['term', 'reading', 'category', 'meaning', 'examPoint', 'related']
+              }
+            }
+          }
+        };
+
+        let apiUrl;
+        const headers = { 'Content-Type': 'application/json' };
+
+        if (userApiKey) {
+          // 外部ホスト（GitHub Pages等）向け：ユーザー設定APIキーで gemini-2.5-flash を呼び出し
+          apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
+          headers['x-goog-api-key'] = userApiKey;
+        } else {
+          // Canvasプレビュー環境向け：空文字APIキーでランタイム自動注入
+          const apiKey = "";
+          apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+        }
+
+        const response = await fetchWithBackoff(apiUrl, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+        const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) {
+          throw new Error('AIからの応答が空でした。もう一度お試しください。');
+        }
+
+        const parsed = JSON.parse(rawText);
+        if (!Array.isArray(parsed) || parsed.length === 0) {
+          throw new Error('カードデータを正しく解析できませんでした。');
+        }
+
+        return parsed.map((item, idx) => ({
+          id: `ai-${Date.now()}-${idx}`,
+          term: String(item.term || '').trim() || '無題の用語',
+          reading: String(item.reading || '').trim(),
+          category: normalizeCategory(item.category),
+          meaning: String(item.meaning || '').trim(),
+          examPoint: String(item.examPoint || '').trim(),
+          related: Array.isArray(item.related)
+            ? item.related.map((r) => String(r).trim()).filter(Boolean).slice(0, 4)
+            : [],
+          mastered: false
+        }));
+      }
+
+      // ==========================================
+      // 8. 画面描画処理
+      // ==========================================
+      function updateApiKeyUI() {
+        const hasKey = Boolean(userApiKey);
+        apiKeyStatusDot.classList.toggle('hidden', !hasKey);
+
+        if (hasKey) {
+          aiModeBadge.textContent = 'APIキー接続 (2.5 Flash)';
+          aiModeBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200';
+          settingsApiBadge.textContent = '設定済み';
+          settingsApiBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-700';
+        } else {
+          aiModeBadge.textContent = 'Canvas内蔵AI';
+          aiModeBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-blue-50 text-blue-700 border border-blue-100';
+          settingsApiBadge.textContent = '未設定（Canvas内蔵）';
+          settingsApiBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-lg bg-slate-200 text-slate-600';
+        }
+      }
+
+      function updateProgress() {
+        const total = cards.length;
+        const masteredCount = cards.filter((c) => c.mastered).length;
+        const pct = total === 0 ? 0 : Math.round((masteredCount / total) * 100);
+
+        progressSummary.textContent = `${masteredCount} / ${total} 語 習得済み`;
+        progressPercent.textContent = `${pct}%`;
+        progressBar.style.width = `${pct}%`;
+      }
+
+      function renderStatusTabs() {
+        const counts = {
+          all: cards.length,
+          review: cards.filter((c) => !c.mastered).length,
+          mastered: cards.filter((c) => c.mastered).length
+        };
+        const labels = { all: 'すべて', review: '要復習', mastered: '覚えた' };
+
+        statusTabs.querySelectorAll('.status-tab').forEach((btn) => {
+          const st = btn.dataset.status;
+          const active = state.status === st;
+          btn.textContent = `${labels[st]} (${counts[st]})`;
+          btn.setAttribute('aria-selected', String(active));
+          if (active) {
+            btn.className = 'status-tab py-2 px-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-indigo-950 shadow-sm';
+          } else {
+            btn.className = 'status-tab py-2 px-2 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-500 hover:text-slate-800';
+          }
+        });
+      }
+
+      function renderCategoryTabs() {
+        categoryTabs.innerHTML = CATEGORIES.map((cat) => {
+          const isActive = state.category === cat;
+          const count = cat === 'すべて'
+            ? cards.length
+            : cards.filter((c) => c.category === cat).length;
+
+          const activeCls = isActive
+            ? 'bg-indigo-900 text-white border-indigo-900 shadow-sm'
+            : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100';
+
+          return `
+            <button
+              type="button"
+              role="tab"
+              aria-selected="${isActive}"
+              data-category="${escapeHtml(cat)}"
+              class="category-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all flex items-center gap-1.5 ${activeCls}"
+            >
+              <span>${escapeHtml(cat)}</span>
+              <span class="text-[11px] px-1.5 py-0.5 rounded-md ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}">${count}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function getFilteredCards() {
+        const q = state.search.trim().toLowerCase();
+        return cards.filter((card) => {
+          if (state.category !== 'すべて' && card.category !== state.category) return false;
+          if (state.status === 'review' && card.mastered) return false;
+          if (state.status === 'mastered' && !card.mastered) return false;
+          if (q) {
+            const haystack = [
+              card.term,
+              card.reading || '',
+              card.category,
+              card.meaning,
+              card.examPoint || '',
+              ...(card.related || [])
+            ].join(' ').toLowerCase();
+            return haystack.includes(q);
+          }
+          return true;
+        });
+      }
+
+      function renderCards() {
+        const filtered = getFilteredCards();
+        resultCount.textContent = `表示中：${filtered.length}件（全${cards.length}件）`;
+
+        const hasActiveFilter = state.search.trim() !== '' || state.category !== 'すべて' || state.status !== 'all';
+        clearFiltersInlineBtn.classList.toggle('hidden', !hasActiveFilter);
+
+        if (filtered.length === 0) {
+          cardsGrid.innerHTML = '';
+          emptyState.classList.remove('hidden');
+          return;
+        }
+
+        emptyState.classList.add('hidden');
+
+        cardsGrid.innerHTML = filtered.map((card) => {
+          const catStyle = CATEGORY_STYLES[card.category] || 'bg-slate-100 text-slate-700 border-slate-200';
+          const isHidden = state.redSheetMode && !state.revealedIds.has(card.id);
+
+          const readingHtml = card.reading
+            ? `<p class="text-[11px] font-medium text-slate-400 leading-tight">${escapeHtml(card.reading)}</p>`
+            : '';
+
+          const relatedHtml = (card.related && card.related.length > 0)
+            ? `
+              <div class="flex flex-wrap items-center gap-1.5 pt-2.5 border-t border-slate-100">
+                <span class="text-[11px] font-semibold text-slate-400">関連語:</span>
+                ${card.related.map((kw) => `
+                  <button
+                    type="button"
+                    data-keyword="${escapeHtml(kw)}"
+                    class="keyword-chip text-xs px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-600 font-medium transition-colors"
+                  ># ${escapeHtml(kw)}</button>
+                `).join('')}
+              </div>
+            `
+            : '';
+
+          const examPointHtml = card.examPoint
+            ? `
+              <div class="bg-blue-50/80 border border-blue-100 rounded-xl p-3 space-y-1">
+                <div class="flex items-center gap-1.5 text-xs font-bold text-indigo-900">
+                  <svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+                  </svg>
+                  <span>共通テストのポイント</span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">${escapeHtml(card.examPoint)}</p>
+              </div>
+            `
+            : '';
+
+          return `
+            <article
+              data-id="${escapeHtml(card.id)}"
+              class="bg-white rounded-2xl border ${card.mastered ? 'border-emerald-200 bg-emerald-50/20' : 'border-slate-200/90'} shadow-sm hover:shadow-md transition-all flex flex-col justify-between p-4 sm:p-5 space-y-3"
+            >
+              <div class="space-y-2.5">
+                <!-- カードヘッダー：分野＋編集・削除 -->
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-semibold border ${catStyle}">
+                    ${escapeHtml(card.category)}
+                  </span>
+                  <div class="flex items-center gap-0.5">
+                    <button
+                      type="button"
+                      data-action="edit"
+                      data-id="${escapeHtml(card.id)}"
+                      class="p-2 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition-colors"
+                      aria-label="編集"
+                      title="編集"
+                    >
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      data-action="delete"
+                      data-id="${escapeHtml(card.id)}"
+                      class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                      aria-label="削除"
+                      title="削除"
+                    >
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- 用語名＋読み仮名 -->
+                <div>
+                  ${readingHtml}
+                  <h2 class="text-base sm:text-lg font-bold text-slate-900 leading-snug">
+                    ${escapeHtml(card.term)}
+                  </h2>
+                </div>
+
+                <!-- 意味＋共通テストポイント（赤シート対象） -->
+                <div
+                  data-action="toggle-reveal"
+                  data-id="${escapeHtml(card.id)}"
+                  class="relative rounded-xl ${state.redSheetMode ? 'cursor-pointer select-none' : ''}"
+                >
+                  <div class="space-y-3 transition-opacity duration-200 ${isHidden ? 'opacity-0 pointer-events-none' : 'opacity-100'}">
+                    <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">${escapeHtml(card.meaning)}</p>
+                    ${examPointHtml}
+                  </div>
+
+                  ${isHidden ? `
+                    <div class="absolute inset-0 bg-gradient-to-br from-rose-500/95 to-red-600/95 hover:from-rose-500 hover:to-red-500 rounded-xl flex flex-col items-center justify-center p-4 text-white text-center shadow-inner transition-all">
+                      <svg class="w-6 h-6 mb-1 opacity-90" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                      </svg>
+                      <span class="text-xs sm:text-sm font-bold">タップして意味・ポイントをめくる</span>
+                    </div>
+                  ` : ''}
+
+                  ${(state.redSheetMode && !isHidden) ? `
+                    <div class="mt-2 text-right">
+                      <span class="inline-block text-[11px] font-semibold text-rose-500 bg-rose-50 px-2 py-0.5 rounded-md">タップで再び隠す</span>
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+
+              <!-- カード下部：関連語＋習得ボタン -->
+              <div class="space-y-3 pt-1">
+                ${relatedHtml}
+                <div class="flex items-center justify-end">
+                  <button
+                    type="button"
+                    data-action="toggle-mastered"
+                    data-id="${escapeHtml(card.id)}"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition-all active:scale-95 ${
+                      card.mastered
+                        ? 'bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700 shadow-sm'
+                        : 'bg-white text-slate-600 border-slate-200 hover:border-emerald-400 hover:text-emerald-700 hover:bg-emerald-50'
+                    }"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                    </svg>
+                    <span>${card.mastered ? '覚えた！' : '要復習'}</span>
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function renderAll() {
+        updateApiKeyUI();
+        updateProgress();
+        renderStatusTabs();
+        renderCategoryTabs();
+        renderCards();
+      }
+
+      // ==========================================
+      // 9. モーダル制御
+      // ==========================================
+      function setModalMode(mode) {
+        if (mode === 'ai') {
+          tabAiMode.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-indigo-700 shadow-sm';
+          tabManualMode.className = 'py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-800';
+          aiForm.classList.remove('hidden');
+          manualForm.classList.add('hidden');
+          setTimeout(() => aiPromptInput.focus(), 50);
+        } else {
+          tabManualMode.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-indigo-700 shadow-sm';
+          tabAiMode.className = 'py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-800';
+          manualForm.classList.remove('hidden');
+          aiForm.classList.add('hidden');
+          setTimeout(() => termNameInput.focus(), 50);
+        }
+      }
+
+      function openAddModal() {
+        addEditModalTitle.textContent = '用語を追加';
+        modalModeSwitch.classList.remove('hidden');
+        aiPromptInput.value = '';
+        aiErrorBox.classList.add('hidden');
+        aiLoadingBox.classList.add('hidden');
+        aiSubmitBtn.disabled = false;
+
+        termIdInput.value = '';
+        termNameInput.value = '';
+        termReadingInput.value = '';
+        termCategoryInput.value = state.category !== 'すべて' ? state.category : '経済・金融';
+        termMeaningInput.value = '';
+        termExamPointInput.value = '';
+        termRelatedInput.value = '';
+
+        setModalMode('ai');
+        addEditModal.classList.remove('hidden');
+      }
+
+      function openEditModal(id) {
+        const target = cards.find((c) => c.id === id);
+        if (!target) return;
+
+        addEditModalTitle.textContent = 'カードを編集';
+        modalModeSwitch.classList.add('hidden');
+        termIdInput.value = target.id;
+        termNameInput.value = target.term;
+        termReadingInput.value = target.reading || '';
+        termCategoryInput.value = normalizeCategory(target.category);
+        termMeaningInput.value = target.meaning;
+        termExamPointInput.value = target.examPoint || '';
+        termRelatedInput.value = (target.related || []).join(', ');
+
+        setModalMode('manual');
+        addEditModal.classList.remove('hidden');
+      }
+
+      function closeAddEditModal() {
+        addEditModal.classList.add('hidden');
+      }
+
+      function openSettingsModal() {
+        apiKeyInput.value = userApiKey;
+        apiKeyInput.type = 'password';
+        toggleApiKeyVisBtn.textContent = '表示';
+        updateApiKeyUI();
+        settingsModal.classList.remove('hidden');
+      }
+
+      function updateRedSheetUI() {
+        redSheetToggle.setAttribute('aria-pressed', String(state.redSheetMode));
+        if (state.redSheetMode) {
+          redSheetToggle.classList.remove('bg-white/10', 'border-white/20', 'hover:bg-white/20');
+          redSheetToggle.classList.add('bg-rose-500', 'border-rose-400', 'hover:bg-rose-400', 'shadow-sm');
+          redSheetDot.classList.remove('bg-slate-300');
+          redSheetDot.classList.add('bg-white');
+          redSheetBanner.classList.remove('hidden');
+        } else {
+          redSheetToggle.classList.add('bg-white/10', 'border-white/20', 'hover:bg-white/20');
+          redSheetToggle.classList.remove('bg-rose-500', 'border-rose-400', 'hover:bg-rose-400', 'shadow-sm');
+          redSheetDot.classList.add('bg-slate-300');
+          redSheetDot.classList.remove('bg-white');
+          redSheetBanner.classList.add('hidden');
+        }
+      }
+
+      // ==========================================
+      // 10. イベントリスナー設定
+      // ==========================================
+
+      // PWA インストールプロンプト捕捉
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        pwaInstallBox.classList.remove('hidden');
+      });
+
+      pwaInstallBtn.addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice.outcome === 'accepted') {
+          showToast('アプリをインストールしました！');
+          pwaInstallBox.classList.add('hidden');
+          pwaModal.classList.add('hidden');
+        }
+        deferredInstallPrompt = null;
+      });
+
+      // 検索
+      searchInput.addEventListener('input', (e) => {
+        state.search = e.target.value;
+        clearSearchBtn.classList.toggle('hidden', state.search.length === 0);
+        renderCards();
+      });
+
+      clearSearchBtn.addEventListener('click', () => {
+        state.search = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        renderCards();
+        searchInput.focus();
+      });
+
+      function resetAllFilters() {
+        state.search = '';
+        state.category = 'すべて';
+        state.status = 'all';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        renderAll();
+      }
+      clearFiltersBtn.addEventListener('click', resetAllFilters);
+      clearFiltersInlineBtn.addEventListener('click', resetAllFilters);
+
+      // ステータスタブ・分野タブ
+      statusTabs.addEventListener('click', (e) => {
+        const btn = e.target.closest('.status-tab');
+        if (!btn) return;
+        state.status = btn.dataset.status;
+        renderAll();
+      });
+
+      categoryTabs.addEventListener('click', (e) => {
+        const btn = e.target.closest('.category-tab');
+        if (!btn) return;
+        state.category = btn.dataset.category;
+        renderAll();
+      });
+
+      // 赤シートモード
+      redSheetToggle.addEventListener('click', () => {
+        state.redSheetMode = !state.redSheetMode;
+        state.revealedIds.clear();
+        updateRedSheetUI();
+        renderCards();
+      });
+
+      revealAllBtn.addEventListener('click', () => {
+        cards.forEach((c) => state.revealedIds.add(c.id));
+        renderCards();
+      });
+
+      hideAllBtn.addEventListener('click', () => {
+        state.revealedIds.clear();
+        renderCards();
+      });
+
+      // カード内のイベント委譲
+      cardsGrid.addEventListener('click', (e) => {
+        const kwBtn = e.target.closest('.keyword-chip');
+        if (kwBtn) {
+          const kw = kwBtn.dataset.keyword;
+          state.search = kw;
+          state.category = 'すべて';
+          state.status = 'all';
+          searchInput.value = kw;
+          clearSearchBtn.classList.remove('hidden');
+          renderAll();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+
+        const actionEl = e.target.closest('[data-action]');
+        if (!actionEl) return;
+
+        const action = actionEl.dataset.action;
+        const id = actionEl.dataset.id;
+
+        if (action === 'toggle-mastered') {
+          const target = cards.find((c) => c.id === id);
+          if (target) {
+            target.mastered = !target.mastered;
+            saveCards();
+            renderAll();
+            showToast(target.mastered ? '「覚えた！」にチェックしました' : '「要復習」に戻しました');
+          }
+        } else if (action === 'toggle-reveal') {
+          if (!state.redSheetMode) return;
+          if (state.revealedIds.has(id)) {
+            state.revealedIds.delete(id);
+          } else {
+            state.revealedIds.add(id);
+          }
+          renderCards();
+        } else if (action === 'edit') {
+          openEditModal(id);
+        } else if (action === 'delete') {
+          const target = cards.find((c) => c.id === id);
+          if (!target) return;
+          openConfirm(
+            'カードを削除しますか？',
+            `「${target.term}」を復習ノートから削除します。`,
+            '削除する',
+            () => {
+              cards = cards.filter((c) => c.id !== id);
+              state.revealedIds.delete(id);
+              saveCards();
+              renderAll();
+              showToast('カードを削除しました');
+            }
+          );
+        }
+      });
+
+      // 追加・編集モーダル開閉
+      fabAddBtn.addEventListener('click', openAddModal);
+      closeAddEditModalBtn.addEventListener('click', closeAddEditModal);
+      addEditModal.querySelectorAll('.close-add-modal').forEach((btn) => {
+        btn.addEventListener('click', closeAddEditModal);
+      });
+      addEditModal.addEventListener('click', (e) => {
+        if (e.target === addEditModal) closeAddEditModal();
+      });
+
+      tabAiMode.addEventListener('click', () => setModalMode('ai'));
+      tabManualMode.addEventListener('click', () => setModalMode('manual'));
+
+      // サンプルチップ
+      aiForm.addEventListener('click', (e) => {
+        const chip = e.target.closest('.sample-chip');
+        if (!chip) return;
+        const sample = chip.dataset.sample;
+        const current = aiPromptInput.value.trim();
+        aiPromptInput.value = current ? `${current}\n${sample}` : sample;
+        aiPromptInput.focus();
+      });
+
+      // エラー画面から設定へ遷移
+      openSettingsFromErrorBtn.addEventListener('click', () => {
+        closeAddEditModal();
+        openSettingsModal();
+      });
+
+      // AI自動生成フォーム送信
+      aiForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const prompt = aiPromptInput.value.trim();
+        if (!prompt) return;
+
+        aiErrorBox.classList.add('hidden');
+        aiLoadingBox.classList.remove('hidden');
+        aiSubmitBtn.disabled = true;
+
+        try {
+          const generatedCards = await generateCardsWithGemini(prompt);
+          cards = [...generatedCards, ...cards];
+          saveCards();
+
+          // 追加したカードがすぐ見えるようにフィルターリセット
+          state.search = '';
+          state.category = 'すべて';
+          state.status = 'all';
+          searchInput.value = '';
+          clearSearchBtn.classList.add('hidden');
+
+          closeAddEditModal();
+          renderAll();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          showToast(`✨ ${generatedCards.length}件のカードをAIで追加しました！`);
+        } catch (err) {
+          console.error('AI生成エラー:', err);
+          if (!userApiKey) {
+            aiErrorText.textContent = 'AI生成に失敗しました。GitHub Pagesなどの外部URLでお使いの場合は、設定画面から無料のGemini APIキーを登録してください。';
+          } else {
+            aiErrorText.textContent = `AI生成に失敗しました（APIキーが正しいか・通信状況をご確認ください）：${err.message || ''}`;
+          }
+          aiErrorBox.classList.remove('hidden');
+        } finally {
+          aiLoadingBox.classList.add('hidden');
+          aiSubmitBtn.disabled = false;
+        }
+      });
+
+      // 手動入力・編集フォーム送信
+      manualForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = termIdInput.value.trim();
+        const term = termNameInput.value.trim();
+        const reading = termReadingInput.value.trim();
+        const category = normalizeCategory(termCategoryInput.value);
+        const meaning = termMeaningInput.value.trim();
+        const examPoint = termExamPointInput.value.trim();
+        const related = termRelatedInput.value
+          .split(/[,、]/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+        if (!term || !meaning) return;
+
+        if (id) {
+          const target = cards.find((c) => c.id === id);
+          if (target) {
+            target.term = term;
+            target.reading = reading;
+            target.category = category;
+            target.meaning = meaning;
+            target.examPoint = examPoint;
+            target.related = related;
+            showToast('カードを更新しました');
+          }
+        } else {
+          cards.unshift({
+            id: `manual-${Date.now()}`,
+            term,
+            reading,
+            category,
+            meaning,
+            examPoint,
+            related,
+            mastered: false
+          });
+          showToast('新しいカードを追加しました');
+        }
+
+        saveCards();
+        closeAddEditModal();
+        renderAll();
+      });
+
+      // PWA・独立アプリ化モーダル
+      openPwaModalBtn.addEventListener('click', () => pwaModal.classList.remove('hidden'));
+      closePwaModalBtn.addEventListener('click', () => pwaModal.classList.add('hidden'));
+      closePwaModalFooterBtn.addEventListener('click', () => pwaModal.classList.add('hidden'));
+      pwaModal.addEventListener('click', (e) => {
+        if (e.target === pwaModal) pwaModal.classList.add('hidden');
+      });
+      downloadHtmlBtn.addEventListener('click', downloadSelfAsIndexHtml);
+      openSettingsFromPwaBtn.addEventListener('click', () => {
+        pwaModal.classList.add('hidden');
+        openSettingsModal();
+      });
+
+      // 設定モーダル
+      openSettingsBtn.addEventListener('click', openSettingsModal);
+      closeSettingsModalBtn.addEventListener('click', () => settingsModal.classList.add('hidden'));
+      settingsModal.addEventListener('click', (e) => {
+        if (e.target === settingsModal) settingsModal.classList.add('hidden');
+      });
+
+      toggleApiKeyVisBtn.addEventListener('click', () => {
+        const isPw = apiKeyInput.type === 'password';
+        apiKeyInput.type = isPw ? 'text' : 'password';
+        toggleApiKeyVisBtn.textContent = isPw ? '隠す' : '表示';
+      });
+
+      saveApiKeyBtn.addEventListener('click', () => {
+        const val = apiKeyInput.value.trim();
+        if (!val) {
+          showToast('APIキーを入力してください');
+          return;
+        }
+        saveApiKey(val);
+        showToast('Gemini APIキーを保存しました！');
+      });
+
+      clearApiKeyBtn.addEventListener('click', () => {
+        apiKeyInput.value = '';
+        saveApiKey('');
+        showToast('APIキーを削除しました（Canvas内蔵AIモード）');
+      });
+
+      downloadHtmlFromSettingsBtn.addEventListener('click', downloadSelfAsIndexHtml);
+      openPwaFromSettingsBtn.addEventListener('click', () => {
+        settingsModal.classList.add('hidden');
+        pwaModal.classList.remove('hidden');
+      });
+
+      // JSONエクスポート（ファイル）
+      exportJsonFileBtn.addEventListener('click', () => {
+        try {
+          const blob = new Blob([JSON.stringify(cards, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `seikei_ai_note_${new Date().toISOString().slice(0, 10)}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('JSONファイルを保存しました');
+        } catch (err) {
+          showToast('エクスポートに失敗しました');
+        }
+      });
+
+      // JSONコピー（document.execCommandを使用）
+      copyJsonBtn.addEventListener('click', () => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = JSON.stringify(cards, null, 2);
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('JSONデータをコピーしました');
+        } catch (err) {
+          showToast('コピーに失敗しました');
+        }
+      });
+
+      // JSONインポート
+      importJsonInput.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const imported = JSON.parse(String(reader.result));
+            if (!Array.isArray(imported)) throw new Error('配列形式ではありません');
+            const sanitized = imported
+              .filter((item) => item && item.term && item.meaning)
+              .map((item, idx) => ({
+                id: item.id || `imp-${Date.now()}-${idx}`,
+                term: String(item.term),
+                reading: String(item.reading || ''),
+                category: normalizeCategory(item.category),
+                meaning: String(item.meaning),
+                examPoint: String(item.examPoint || ''),
+                related: Array.isArray(item.related) ? item.related.map(String) : [],
+                mastered: Boolean(item.mastered)
+              }));
+            if (sanitized.length === 0) throw new Error('有効なカードがありません');
+
+            cards = sanitized;
+            state.revealedIds.clear();
+            saveCards();
+            renderAll();
+            settingsModal.classList.add('hidden');
+            showToast(`${sanitized.length}件のデータを復元しました`);
+          } catch (err) {
+            showToast('JSONファイルの読み込みに失敗しました');
+          } finally {
+            importJsonInput.value = '';
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      // 初期データリセット
+      resetDataBtn.addEventListener('click', () => {
+        openConfirm(
+          '初期データに戻しますか？',
+          '追加・編集したカードや習得チェックがすべてリセットされ、初期登録の5語に戻ります。',
+          'リセットする',
+          () => {
+            cards = JSON.parse(JSON.stringify(INITIAL_CARDS));
+            state.revealedIds.clear();
+            saveCards();
+            renderAll();
+            settingsModal.classList.add('hidden');
+            showToast('初期データ（5語）に戻しました');
+          }
+        );
+      });
+
+      // 確認モーダル
+      confirmCancelBtn.addEventListener('click', closeConfirm);
+      confirmModal.addEventListener('click', (e) => {
+        if (e.target === confirmModal) closeConfirm();
+      });
+      confirmOkBtn.addEventListener('click', () => {
+        if (typeof pendingConfirmAction === 'function') pendingConfirmAction();
+        closeConfirm();
+      });
+
+      // ESCキーでモーダルを閉じる
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeAddEditModal();
+          pwaModal.classList.add('hidden');
+          settingsModal.classList.add('hidden');
+          closeConfirm();
+        }
+      });
+
+      // ==========================================
+      // 11. 初期化実行
+      // ==========================================
+      setupPwaAssets();
+      updateRedSheetUI();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
