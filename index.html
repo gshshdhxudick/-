@@ -1,1164 +1,1298 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ザ・ベスト数学テン!! 第9回 極極難・完全演出SP</title>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
-      background: radial-gradient(circle at 50% 0%, #3d1129 0%, #160919 55%, #08040c 100%);
-      color: #f8fafc;
-      min-height: 100vh;
-      padding: 14px;
-      overflow-x: hidden;
-    }
-    .wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; position: relative; z-index: 2; }
-
-    /* Fullscreen Flash & Suspense Dimmer */
-    #screen-flash { position: fixed; inset: 0; z-index: 80; pointer-events: none; opacity: 0; transition: opacity 0.35s ease-out; }
-    #suspense-dim { position: fixed; inset: 0; z-index: 15; pointer-events: none; background: radial-gradient(circle, transparent 28%, rgba(0,0,0,0.82) 100%); opacity: 0; transition: opacity 0.35s ease; }
-    #suspense-dim.on { opacity: 1; }
-
-    /* Giant Slamming Stamp Overlay (1st / 5th / 4th) */
-    #giant-stamp {
-      position: fixed; top: 50%; left: 50%; z-index: 75; pointer-events: none;
-      transform: translate(-50%, -50%) scale(2.8) rotate(-14deg);
-      opacity: 0; font-size: clamp(28px, 6vw, 62px); font-weight: 900;
-      padding: 14px 32px; border-radius: 16px; border: 6px solid currentColor;
-      text-shadow: 0 4px 18px rgba(0,0,0,0.9);
-      box-shadow: 0 0 50px rgba(0,0,0,0.85);
-      white-space: nowrap;
-    }
-    @keyframes giantSlam {
-      0% { transform: translate(-50%, -50%) scale(3) rotate(-18deg); opacity: 0; }
-      18% { transform: translate(-50%, -50%) scale(0.92) rotate(-6deg); opacity: 1; }
-      75% { transform: translate(-50%, -50%) scale(1.02) rotate(-6deg); opacity: 1; }
-      100% { transform: translate(-50%, -50%) scale(1.18) rotate(-6deg); opacity: 0; }
-    }
-    .slam-go { animation: giantSlam 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-
-    /* Header */
-    .hdr {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-      background: linear-gradient(135deg, #2b0818, #520d2c 50%, #24091b);
-      border: 3px solid #fbbf24; border-radius: 18px; padding: 14px 20px;
-      box-shadow: 0 0 28px rgba(251, 191, 36, 0.35), inset 0 0 24px rgba(244, 63, 94, 0.25);
-    }
-    .onair {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: #dc2626; color: #fff; font-size: 11px; font-weight: 900;
-      padding: 3px 10px; border-radius: 4px; letter-spacing: 0.08em; margin-bottom: 5px;
-      box-shadow: 0 0 12px rgba(220, 38, 38, 0.8);
-    }
-    .onair-dot { width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: blink 1s infinite; }
-    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
-    .hdr h1 { font-size: clamp(20px, 3.2vw, 28px); font-weight: 900; letter-spacing: 0.03em; }
-    .gold { color: #fde047; text-shadow: 0 0 12px rgba(250, 204, 21, 0.65); }
-    .rose { color: #fb7185; }
-    .sky { color: #38bdf8; }
-    .emerald { color: #34d399; }
-
-    .btn {
-      border: none; border-radius: 10px; font-weight: 900; cursor: pointer;
-      padding: 9px 15px; font-size: 13px; transition: transform 0.1s, filter 0.15s;
-    }
-    .btn:hover:not(:disabled) { filter: brightness(1.1); }
-    .btn:active:not(:disabled) { transform: scale(0.96); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-dark { background: #1e293b; color: #e2e8f0; border: 1px solid #475569; }
-    .btn-gold { background: linear-gradient(90deg, #f59e0b, #fde047, #f59e0b); color: #1c0a00; box-shadow: 0 0 20px rgba(251,191,36,0.5); }
-    .btn-rose { background: linear-gradient(90deg, #be123c, #fb7185); color: #fff; box-shadow: 0 0 20px rgba(244,63,94,0.5); }
-    .btn-sky { background: linear-gradient(90deg, #0284c7, #38bdf8); color: #082f49; }
-
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
-    .tab {
-      background: #231029; color: #cbd5e1; border: 1px solid #581c5c;
-      border-radius: 12px; padding: 10px 16px; font-size: 13px; font-weight: 900; cursor: pointer;
-    }
-    .tab.active { background: linear-gradient(90deg, #f59e0b, #fde047); color: #1a0b02; border-color: #fef08a; box-shadow: 0 0 16px rgba(250,204,21,0.4); }
-
-    /* Split-Flap パタパタ Board */
-    .grid-main { display: grid; grid-template-columns: 360px 1fr; gap: 16px; align-items: start; }
-    @media (max-width: 880px) { .grid-main { grid-template-columns: 1fr; } }
-    .board-frame {
-      background: #141016; border: 4px solid #b45309; border-radius: 16px; padding: 14px;
-      box-shadow: 0 0 28px rgba(0,0,0,0.65), inset 0 0 18px rgba(251,191,36,0.18);
-      position: relative; z-index: 20;
-    }
-    .board-title {
-      text-align: center; font-size: 14px; font-weight: 900; letter-spacing: 0.14em;
-      color: #fde047; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 2px solid #b45309;
-    }
-    .flap-row { display: grid; grid-template-columns: 46px 1fr 68px; gap: 6px; margin-bottom: 8px; }
-    .flap-row.clickable { cursor: pointer; }
-    .flap-cell {
-      position: relative;
-      background: linear-gradient(180deg, #27272a 0%, #18181b 49%, #09090b 51%, #1f1f23 100%);
-      border: 1px solid #52525b; border-radius: 6px; padding: 10px 8px;
-      font-weight: 900; display: flex; align-items: center; justify-content: center; overflow: hidden;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 3px 6px rgba(0,0,0,0.6);
-    }
-    .flap-cell::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1.5px; background: rgba(0,0,0,0.85); pointer-events: none; }
-    .flap-row.open-r1 .flap-cell { border-color: #fbbf24; background: linear-gradient(180deg, #4d3308 0%, #332004 49%, #1f1202 51%, #3d2706 100%); color: #fef08a; }
-    .flap-row.open-low .flap-cell { border-color: #f43f5e; background: linear-gradient(180deg, #4a0c1e 0%, #300713 49%, #1f040b 51%, #3d0918 100%); color: #fecdd3; }
-    .flap-row.open-mid .flap-cell { border-color: #38bdf8; background: linear-gradient(180deg, #0d2b44 0%, #091d30 49%, #061321 51%, #0c263d 100%); color: #e0f2fe; }
-    @keyframes flapFlip {
-      0% { transform: perspective(260px) rotateX(0deg); }
-      50% { transform: perspective(260px) rotateX(-86deg); filter: brightness(1.7); }
-      100% { transform: perspective(260px) rotateX(0deg); }
-    }
-    .flipping .flap-cell { animation: flapFlip 0.13s linear infinite; border-color: #fde047; }
-    .tense-hold .flap-cell { border-color: #f43f5e; box-shadow: 0 0 18px rgba(244,63,94,0.85); }
-
-    .card {
-      background: rgba(26, 13, 34, 0.94); border: 1px solid rgba(251, 191, 36, 0.4);
-      border-radius: 16px; padding: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
-    }
-    .mc-bar {
-      background: linear-gradient(90deg, #1e1b4b, #36103b);
-      border: 2px solid #f472b6; border-radius: 14px; padding: 12px 16px;
-      display: flex; align-items: center; gap: 12px; margin-bottom: 12px;
-      position: relative; z-index: 20;
-    }
-    .mc-avatar {
-      width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
-      background: #fbbf24; color: #1a0b02; font-size: 22px;
-      display: flex; align-items: center; justify-content: center; font-weight: 900; border: 2px solid #fff;
-    }
-    .mc-text { font-size: 13.5px; font-weight: 800; line-height: 1.5; color: #fdf2f8; }
-
-    /* Mirror Gate Stage + Golden Sunburst + Tension Tremble */
-    .gate-stage {
-      position: relative; min-height: 430px; border-radius: 18px; overflow: hidden;
-      border: 3px solid #fbbf24; z-index: 20;
-      background: radial-gradient(circle at 50% 15%, #3b1749 0%, #14091d 70%);
-      padding: 20px; display: flex; flex-direction: column; justify-content: center;
-    }
-    .gate-stage.win {
-      border-color: #fde047;
-      background: repeating-conic-gradient(from 0deg at 50% 42%, rgba(250,204,21,0.16) 0deg 12deg, rgba(20,9,29,0.92) 12deg 24deg);
-      box-shadow: 0 0 54px rgba(250,204,21,0.5);
-    }
-    .gate-stage.lose {
-      border-color: #f43f5e;
-      background: radial-gradient(circle at 50% 10%, #6b0a24 0%, #1a0714 72%);
-      box-shadow: 0 0 46px rgba(244,63,94,0.55);
-      animation: shakeHard 0.45s ease-in-out 2;
-    }
-    .gate-stage.tremble { animation: microTremble 0.09s linear infinite; }
-    @keyframes microTremble {
-      0%, 100% { transform: translate(0, 0); }
-      25% { transform: translate(-2px, 1px); }
-      50% { transform: translate(2px, -1px); }
-      75% { transform: translate(-1px, -1px); }
-    }
-    @keyframes shakeHard {
-      0%, 100% { transform: translate(0, 0); }
-      20% { transform: translate(-10px, 4px); }
-      40% { transform: translate(10px, -4px); }
-      60% { transform: translate(-7px, -3px); }
-      80% { transform: translate(7px, 3px); }
-    }
-
-    /* Silver Mirror Doors */
-    .mirror-door {
-      position: absolute; top: 0; bottom: 0; width: 50%; z-index: 25;
-      background: repeating-linear-gradient(115deg, #94a3b8 0px, #e2e8f0 18px, #475569 36px, #cbd5e1 54px);
-      border: 2px solid #f8fafc;
-      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
-      display: flex; align-items: center; justify-content: center; pointer-events: none;
-    }
-    .door-left { left: 0; border-right: 3px solid #fbbf24; transform: translateX(-103%); }
-    .door-right { right: 0; border-left: 3px solid #fbbf24; transform: translateX(103%); }
-    .doors-closed .door-left { transform: translateX(0%); }
-    .doors-closed .door-right { transform: translateX(0%); }
-    .door-emblem {
-      background: #14091d; color: #fde047; border: 2px solid #fbbf24;
-      padding: 10px 16px; border-radius: 10px; font-weight: 900; font-size: 18px;
-      letter-spacing: 0.12em; box-shadow: 0 0 24px rgba(0,0,0,0.85);
-    }
-
-    /* Suspense Overlay on top of closed Mirror Doors */
-    #door-suspense {
-      position: absolute; inset: 0; z-index: 30; pointer-events: none;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; padding: 20px; background: rgba(10, 4, 18, 0.52);
-    }
-    .suspense-clue {
-      background: rgba(15, 23, 42, 0.94); border: 2px solid #fde047; border-radius: 14px;
-      padding: 14px 22px; max-width: 520px; font-size: 16px; font-weight: 900; color: #fef08a;
-      box-shadow: 0 0 32px rgba(0,0,0,0.85);
-    }
-    .gokuri {
-      margin-top: 14px; font-size: 28px; font-weight: 900; color: #fb7185;
-      letter-spacing: 0.2em; text-shadow: 0 0 18px rgba(244,63,94,0.95);
-    }
-
-    /* Nico-Nico Danmaku Layer */
-    #danmaku-layer { position: fixed; inset: 0; pointer-events: none; z-index: 65; overflow: hidden; }
-    .danmaku {
-      position: fixed; white-space: nowrap; font-weight: 900; font-size: clamp(17px, 2.4vw, 26px);
-      text-shadow: 2px 2px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
-      animation: flyLeft linear forwards;
-    }
-    @keyframes flyLeft {
-      0% { transform: translateX(105vw); }
-      100% { transform: translateX(-125%); }
-    }
-
-    .stamp { display: inline-block; padding: 4px 12px; border-radius: 8px; font-size: 13px; font-weight: 900; }
-    .kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
-    @media (max-width: 600px) { .kpi-strip { grid-template-columns: repeat(2, 1fr); } }
-    .kpi { background: rgba(9,13,28,0.8); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 8px; text-align: center; }
-    .bar-track { height: 9px; background: #1e293b; border-radius: 99px; overflow: hidden; margin-top: 3px; }
-    .bar-fill { height: 100%; border-radius: 99px; }
-    .roast-box { border-radius: 12px; padding: 14px; border: 2px solid #475569; background: rgba(15, 23, 42, 0.92); font-size: 13.5px; line-height: 1.7; font-weight: 700; }
-    .roast-box.win { border-color: #fbbf24; background: rgba(66, 42, 6, 0.78); color: #fef3c7; }
-    .roast-box.lose { border-color: #f43f5e; background: rgba(76, 10, 28, 0.85); color: #ffe4e6; }
-    .rx-box { border-radius: 10px; padding: 10px 12px; border: 1px solid #34d399; background: rgba(6, 78, 59, 0.35); font-size: 12px; line-height: 1.55; color: #d1fae5; margin-top: 10px; }
-
-    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    @media (max-width: 860px) { .two-col { grid-template-columns: 1fr; } }
-    .chart-box { position: relative; height: 265px; width: 100%; }
-    .awards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
-    table.tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
-    table.tbl th, table.tbl td { padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.08); text-align: left; }
-    table.tbl th { color: #fde047; font-weight: 900; background: rgba(9,13,28,0.6); }
-    .punish-display { background: #090d1c; border: 2px solid #fbbf24; border-radius: 14px; padding: 22px 16px; min-height: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; margin: 14px 0; }
-    .punish-list { list-style: none; max-height: 250px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
-    .punish-item { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 8px 10px; font-size: 12px; display: flex; justify-content: space-between; align-items: start; gap: 8px; }
-    .punish-item.hit { border-color: #f43f5e; background: #430c1c; font-weight: 800; color: #fff; }
-    .inp { background: #090d1c; border: 1px solid #475569; border-radius: 8px; padding: 7px 10px; color: #fff; font-size: 12px; width: 100%; }
-    .inp:focus { outline: none; border-color: #fbbf24; }
-    .hidden { display: none !important; }
-    .modal-bg { position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,0.82); display: flex; align-items: center; justify-content: center; padding: 14px; }
-    .modal-card { width: 100%; max-width: 680px; max-height: 88vh; overflow-y: auto; background: #1c0f26; border: 2px solid #fbbf24; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>桃鉄3D!! 数学電鉄 第9回・極極難 決算＆順位発表SP</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tone@14.8.49/build/Tone.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;900&display=swap');
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    font-family: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', 'Meiryo', sans-serif;
+    background: #0c1b33; color: #fff; overflow-x: hidden;
+  }
+  .momo-stroke {
+    text-shadow:
+      -2px -2px 0 #1a0b00, 2px -2px 0 #1a0b00,
+      -2px  2px 0 #1a0b00, 2px  2px 0 #1a0b00,
+       0px  4px 0 #1a0b00, 0px  6px 14px rgba(0,0,0,0.65);
+  }
+  .momo-stroke-sm {
+    text-shadow:
+      -1.5px -1.5px 0 #1a0b00, 1.5px -1.5px 0 #1a0b00,
+      -1.5px  1.5px 0 #1a0b00, 1.5px  1.5px 0 #1a0b00;
+  }
+  .momo-panel {
+    background: linear-gradient(180deg, #fffdf4 0%, #ffefc2 100%);
+    border: 4px solid #c2410c;
+    box-shadow: 0 8px 0 #7c2d12, 0 14px 28px rgba(0,0,0,0.55);
+    color: #1f1308;
+  }
+  .momo-btn {
+    background: linear-gradient(180deg, #ffeb3b 0%, #f59e0b 60%, #d97706 100%);
+    border: 3px solid #fff;
+    box-shadow: 0 5px 0 #92400e, 0 10px 20px rgba(0,0,0,0.45);
+    color: #3b1200;
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+  }
+  .momo-btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 #92400e, 0 4px 10px rgba(0,0,0,0.4);
+  }
+  .momo-btn-red {
+    background: linear-gradient(180deg, #ff5252 0%, #dc2626 65%, #991b1b 100%);
+    border: 3px solid #fef08a;
+    box-shadow: 0 5px 0 #450a0a, 0 10px 20px rgba(0,0,0,0.5);
+    color: #fff;
+  }
+  /* 弾幕 */
+  #danmaku-layer {
+    position: fixed; inset: 0; pointer-events: none; z-index: 45; overflow: hidden;
+  }
+  .danmaku-item {
+    position: absolute; white-space: nowrap; font-weight: 900;
+    text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000;
+    animation: flyLeft linear forwards;
+  }
+  @keyframes flyLeft {
+    from { transform: translateX(105vw); }
+    to   { transform: translateX(-140%); }
+  }
+  /* 画面揺れ＆フラッシュ */
+  @keyframes shakeHard {
+    0%,100% { transform: translate(0,0) rotate(0deg); }
+    15% { transform: translate(-10px, 6px) rotate(-1.5deg); }
+    30% { transform: translate(12px, -8px) rotate(1.5deg); }
+    45% { transform: translate(-9px, -6px) rotate(-1deg); }
+    60% { transform: translate(10px, 8px) rotate(1deg); }
+    75% { transform: translate(-6px, 4px) rotate(-0.5deg); }
+  }
+  .shake-hard { animation: shakeHard 0.52s cubic-bezier(.36,.07,.19,.97) both; }
+  /* 3D 偽物看板粉砕 */
+  .shatter-stage {
+    perspective: 900px;
+  }
+  @keyframes fakeSlam {
+    0%   { transform: scale(2.4) rotateX(35deg) translateY(-60px); opacity: 0; }
+    65%  { transform: scale(0.95) rotateX(-6deg) translateY(6px); opacity: 1; }
+    100% { transform: scale(1) rotateX(0deg) translateY(0); opacity: 1; }
+  }
+  .fake-slam { animation: fakeSlam 0.42s cubic-bezier(.17,.89,.32,1.28) forwards; }
+  @keyframes shardFlyL {
+    0%   { transform: translate(0,0) rotate(0deg) scale(1); opacity: 1; }
+    100% { transform: translate(-180px, -110px) rotate(-42deg) scale(0.65); opacity: 0; }
+  }
+  @keyframes shardFlyR {
+    0%   { transform: translate(0,0) rotate(0deg) scale(1); opacity: 1; }
+    100% { transform: translate(190px, 120px) rotate(48deg) scale(0.65); opacity: 0; }
+  }
+  .shard-l { animation: shardFlyL 0.65s ease-out forwards; }
+  .shard-r { animation: shardFlyR 0.65s ease-out forwards; }
+  @keyframes popReveal {
+    0%   { transform: scale(0.25) rotateY(-80deg); opacity: 0; }
+    60%  { transform: scale(1.12) rotateY(10deg); opacity: 1; }
+    100% { transform: scale(1) rotateY(0deg); opacity: 1; }
+  }
+  .pop-reveal { animation: popReveal 0.62s cubic-bezier(.17,.89,.32,1.28) forwards; }
+  @keyframes bonbyPulse {
+    0%,100% { box-shadow: 0 0 18px #dc2626, inset 0 0 24px rgba(220,38,38,0.4); }
+    50%     { box-shadow: 0 0 42px #ef4444, inset 0 0 48px rgba(220,38,38,0.75); }
+  }
+  .bonby-aura { animation: bonbyPulse 0.7s infinite; }
+</style>
 </head>
-<body>
-  <div id="suspense-dim"></div>
-  <div id="screen-flash"></div>
-  <div id="giant-stamp"></div>
-  <div id="danmaku-layer"></div>
+<body class="select-none">
 
-  <div class="wrap">
-    <!-- Top Show Marquee -->
-    <header class="hdr">
-      <div>
-        <div class="onair"><span class="onair-dot"></span>ON AIR // 発表順：2位 → 3位 → 1位 → 5位 → 4位</div>
-        <h1><span class="gold">ザ・ベスト数学テン!!</span> <span class="rose">第9回 極極難・完全演出SP</span></h1>
+<!-- 全画面 3D 桃鉄ワールドキャンバス -->
+<div id="three-wrap" class="fixed inset-0 z-0">
+  <canvas id="three-canvas" class="w-full h-full block"></canvas>
+</div>
+
+<!-- フラッシュ演出 -->
+<div id="flash-overlay" class="fixed inset-0 z-40 pointer-events-none opacity-0 transition-opacity duration-200 bg-white"></div>
+
+<!-- ニコ動風 自動弾幕レイヤー -->
+<div id="danmaku-layer"></div>
+
+<!-- メイン UI オーバーレイ -->
+<div id="app-shell" class="relative z-10 min-h-screen flex flex-col justify-between pb-20">
+
+  <!-- トップ番組HUD（桃鉄決算バー） -->
+  <header class="w-full px-3 pt-2.5 pb-2 flex items-center justify-between gap-2 bg-gradient-to-b from-black/75 via-black/45 to-transparent">
+    <div class="flex items-center gap-2 min-w-0">
+      <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-gradient-to-br from-pink-500 to-rose-600 border-2 border-yellow-300 shadow-lg text-xl shrink-0">🍑</span>
+      <div class="leading-tight truncate">
+        <div class="text-[11px] font-black tracking-wider text-yellow-300 momo-stroke-sm">第9回 極極難・数学ⅠA 決算特番</div>
+        <div class="text-base sm:text-lg font-black text-white momo-stroke truncate">桃鉄3D!! 数学電鉄SP</div>
       </div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;">
-        <button id="btn-sound" type="button" class="btn btn-dark">🔊 爆音SE: ON</button>
-        <button id="btn-voice" type="button" class="btn btn-dark">🎙️ MC実況声: ON</button>
-        <button id="btn-reset" type="button" class="btn btn-dark">↺ 放送を最初から</button>
-      </div>
-    </header>
-
-    <!-- 4 Pure Entertainment Tabs (No Reuse Setup Tab!) -->
-    <nav class="tabs" id="nav-tabs">
-      <button type="button" class="tab active" data-tab="stage">📺 ザ・ベストテン生発表</button>
-      <button type="button" class="tab" data-tab="charts">🥧 円グラフ＆超詳細分析</button>
-      <button type="button" class="tab" data-tab="awards" id="tab-awards-btn">🏆 珍プレー＆カルテ (0/5)</button>
-      <button type="button" class="tab" data-tab="punishment">💀 地獄の罰ゲーム</button>
-    </nav>
-
-    <!-- ================= TAB 1: LIVE STAGE ================= -->
-    <section id="panel-stage" class="grid-main">
-      <!-- Left: Split-Flap パタパタ Board -->
-      <aside class="board-frame">
-        <div class="board-title">★ 今週のランキング・パタパタ板 ★</div>
-        <div id="flap-board"></div>
-        <div style="border-top:1px solid #52525b;padding-top:10px;margin-top:8px;">
-          <div id="waiting-lbl" style="font-size:11px;color:#fcd34d;font-weight:900;margin-bottom:5px;">ミラーゲート裏で待機中（残り 5 名）</div>
-          <div id="waiting-pills" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
-        </div>
-      </aside>
-
-      <!-- Right: MC Banter + Mirror Gate Stage + Danmaku Bar -->
-      <div>
-        <div class="mc-bar">
-          <div class="mc-avatar">🎤</div>
-          <div style="flex:1;">
-            <div style="font-size:10px;font-weight:900;color:#f472b6;letter-spacing:0.1em;">LIVE MC 実況（黒柳＆久米スタイル）</div>
-            <div id="mc-line" class="mc-text">「さあ始まりました『ザ・ベスト数学テン』！今夜は波乱の 2位→3位→1位→5位→4位 の順で、溜め＆パタパタ＆ミラーゲート開門でお届けします！」</div>
-          </div>
-          <button id="btn-next" type="button" class="btn btn-gold" style="padding:12px 18px;font-size:14px;white-space:nowrap;">📣 第2位をパタパタ発表！</button>
-        </div>
-
-        <div id="gate-stage" class="gate-stage doors-closed">
-          <div class="mirror-door door-left"><div class="door-emblem">BEST</div></div>
-          <div class="mirror-door door-right"><div class="door-emblem">TEN!!</div></div>
-          <div id="door-suspense" class="hidden"></div>
-          <div id="stage-inner"></div>
-        </div>
-
-        <form id="danmaku-form" class="card" style="margin-top:12px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:relative;z-index:20;">
-          <span style="font-size:12px;font-weight:900;color:#fcd34d;">💬 視聴者弾幕を飛ばす：</span>
-          <input id="danmaku-input" type="text" class="inp" style="flex:1;min-width:160px;" placeholder="例：東すすむ草ｗｗｗ / バケモノキター！！" />
-          <button type="submit" class="btn btn-rose" style="padding:7px 14px;">発射！</button>
-          <button type="button" class="btn btn-dark" data-quick="草ｗｗｗｗｗｗ">草ｗ</button>
-          <button type="button" class="btn btn-dark" data-quick="バケモノすぎて草👑">神！</button>
-          <button type="button" class="btn btn-dark" data-quick="罰ゲーム確定おつかれｗｗ💀">乙💀</button>
-          <button type="button" class="btn btn-dark" data-quick="88888888👏👏👏">8888</button>
-        </form>
-        <div class="card" style="margin-top:10px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;position:relative;z-index:20;">
-          <span style="font-size:12px;font-weight:900;color:#fb7185;">🎛️ スタジオ生ポン出しSE：</span>
-          <button type="button" class="btn btn-gold" data-se="cheer" style="padding:6px 11px;font-size:12px;">👏 大歓声＆拍手</button>
-          <button type="button" class="btn btn-sky" data-se="horn" style="padding:6px 11px;font-size:12px;">🎺 エアーホーン</button>
-          <button type="button" class="btn btn-rose" data-se="out" style="padding:6px 11px;font-size:12px;">📉 デデーン(アウト)</button>
-          <button type="button" class="btn btn-dark" data-se="buzzer" style="padding:6px 11px;font-size:12px;">🚨 ブッブー！</button>
-          <button type="button" class="btn btn-dark" data-se="gasp" style="padding:6px 11px;font-size:12px;">😱 えええ〜！？</button>
-          <button type="button" class="btn btn-dark" data-se="drum" style="padding:6px 11px;font-size:12px;">🥁 ドラムロール</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= TAB 2: CHARTS ================= -->
-    <section id="panel-charts" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
-      <div id="charts-locked" class="card" style="text-align:center;padding:38px;">
-        <p style="font-size:14px;font-weight:800;color:#cbd5e1;">ネタバレ防止のため、まだ誰も発表されていません！まずは「ザ・ベストテン生発表」で1人目をパタパタ解放してください。</p>
-      </div>
-      <div id="charts-body" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
-        <div class="two-col">
-          <div class="card">
-            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
-              <h2 style="font-size:14px;font-weight:900;color:#fde047;">🥧 個人別・得点＆失点ドーナツ円グラフ</h2>
-              <div id="chart-pills" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
-            </div>
-            <div id="pie-sub" style="font-size:12px;font-weight:800;color:#cbd5e1;margin-bottom:6px;"></div>
-            <div class="chart-box"><canvas id="chart-pie"></canvas></div>
-          </div>
-          <div class="card">
-            <h2 style="font-size:14px;font-weight:900;color:#38bdf8;margin-bottom:4px;">🕸️ 4大問バランス・レーダーチャート（本人 vs 平均）</h2>
-            <p style="font-size:11px;color:#94a3b8;margin-bottom:8px;">各分野の得点率（%）で強みと弱点を丸裸にします</p>
-            <div class="chart-box"><canvas id="chart-radar"></canvas></div>
-          </div>
-        </div>
-        <div class="two-col">
-          <div class="card">
-            <h2 style="font-size:14px;font-weight:900;color:#c4b5fd;margin-bottom:4px;">📊 発表済みメンバー・大問別積み上げ比較</h2>
-            <div class="chart-box"><canvas id="chart-bar"></canvas></div>
-          </div>
-          <div class="card">
-            <h2 style="font-size:14px;font-weight:900;color:#34d399;margin-bottom:8px;">📋 大問別・超詳細統計テーブル</h2>
-            <div style="overflow-x:auto;"><table class="tbl" id="stats-tbl"></table></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= TAB 3: AWARDS ================= -->
-    <section id="panel-awards" class="hidden"></section>
-
-    <!-- ================= TAB 4: PUNISHMENT ================= -->
-    <section id="panel-punishment" class="hidden two-col">
-      <div class="card" style="border-color:#f43f5e;background:linear-gradient(145deg,#3f0b1d,#180e24);">
-        <span style="display:inline-block;background:#dc2626;color:#fff;font-size:11px;font-weight:900;padding:3px 9px;border-radius:6px;">💀 最下位・赤点ドボン専用</span>
-        <h2 style="font-size:22px;font-weight:900;margin-top:6px;">地獄の罰ゲーム・ルーレット！！</h2>
-        <div style="margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <label for="punish-target" style="font-size:12px;font-weight:800;color:#fecdd3;">執行ターゲット：</label>
-          <select id="punish-target" class="inp" style="width:auto;min-width:190px;">
-            <option value="横井くん（東すすむ）">横井くん（東すすむ）</option>
-            <option value="田中陸くん">田中陸くん</option>
-            <option value="はるとくん（ちな）">はるとくん（ちな）</option>
-            <option value="二村くん">二村くん</option>
-            <option value="若山くん（駿河）">若山くん（駿河）</option>
-          </select>
-        </div>
-        <div class="punish-display">
-          <div id="punish-status" style="font-size:11px;font-weight:900;color:#fde047;margin-bottom:6px;">下のボタンを押してルーレット回転！</div>
-          <div id="punish-result" style="font-size:17px;font-weight:900;line-height:1.5;">？？？</div>
-        </div>
-        <button id="btn-spin" type="button" class="btn btn-gold" style="width:100%;padding:14px;font-size:15px;">💀 罰ゲームルーレットを回す！</button>
-      </div>
-      <div class="card">
-        <h3 style="font-size:14px;font-weight:900;color:#fde047;">📝 罰ゲーム候補リスト（追加・削除OK）</h3>
-        <form id="punish-form" style="display:flex;gap:8px;margin-top:10px;">
-          <input id="punish-input" type="text" class="inp" placeholder="オリジナルの罰ゲームを追加..." />
-          <button type="submit" class="btn btn-gold" style="white-space:nowrap;">＋ 追加</button>
-        </form>
-        <ul id="punish-list" class="punish-list"></ul>
-      </div>
-    </section>
-  </div>
-
-  <!-- Detail Modal -->
-  <div id="detail-modal" class="modal-bg hidden">
-    <div class="modal-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,0.12);padding-bottom:8px;">
-        <div id="modal-title" style="font-size:17px;font-weight:900;"></div>
-        <button id="btn-close-modal" type="button" class="btn btn-dark" style="padding:4px 10px;font-size:12px;">✕ 閉じる</button>
-      </div>
-      <div id="modal-award" style="font-size:13px;font-weight:900;color:#fde047;"></div>
-      <div id="modal-comment" style="font-size:13px;line-height:1.65;font-weight:700;background:rgba(15,23,42,0.85);padding:12px;border-radius:10px;border:1px solid #475569;"></div>
-      <div id="modal-rx" class="rx-box" style="margin-top:0;"></div>
-      <div id="modal-details"></div>
     </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <span id="hud-year" class="px-2.5 py-1 rounded-full bg-red-600/95 border-2 border-yellow-300 text-xs font-black text-yellow-100 shadow">9年目 3月決算</span>
+      <button id="btn-mute" type="button" class="px-2.5 py-1 rounded-full bg-slate-900/85 border-2 border-white/70 text-xs font-black text-white shadow active:scale-95">🔊 音ON</button>
+    </div>
+  </header>
+
+  <!-- 進行ステップミニインジケーター（2→3→1→5→4位） -->
+  <div id="step-bar" class="px-3 flex justify-center gap-1.5 flex-wrap">
+    <span data-step="0" class="step-pill px-2.5 py-0.5 rounded-full text-[11px] font-black bg-black/60 border border-white/40 text-white/70">2位</span>
+    <span data-step="1" class="step-pill px-2.5 py-0.5 rounded-full text-[11px] font-black bg-black/60 border border-white/40 text-white/70">3位</span>
+    <span data-step="2" class="step-pill px-2.5 py-0.5 rounded-full text-[11px] font-black bg-black/60 border border-yellow-400/70 text-yellow-300">👑1位</span>
+    <span data-step="3" class="step-pill px-2.5 py-0.5 rounded-full text-[11px] font-black bg-black/60 border border-red-400/70 text-red-300">😈5位</span>
+    <span data-step="4" class="step-pill px-2.5 py-0.5 rounded-full text-[11px] font-black bg-black/60 border border-white/40 text-white/70">4位</span>
   </div>
 
-  <script>
-    const Q_MAX = [30, 30, 20, 20];
-    const Q_NAMES = ["第1問(数式・図形計量)", "第2問(2次関数・データ)", "第3問(空間図形)", "第4問(確率・ベイズ)"];
-    const COLORS = ["#38bdf8", "#a78bfa", "#f59e0b", "#f43f5e", "#334155"];
-    const NEUTRAL_NAMES = ["はるとくん（ちな）", "二村くん", "若山くん（駿河）", "田中陸くん", "横井くん（東すすむ）"];
-    const ORDER = [2, 3, 1, 5, 4];
+  <!-- ========== VIEW 1: 3D 桃鉄ステージ（発表メイン） ========== -->
+  <main id="view-stage" class="flex-1 flex flex-col items-center justify-end px-3 py-3 pointer-events-none">
 
-    const STUDENTS = [
-      {
-        rank: 1, name: "若山くん（駿河）", badge: "特待生・神領域", total: 58, diff: +19.8, q: [20, 22, 0, 16],
-        award: "👑 数学界の絶対覇王賞",
-        awardDesc: "平均38.2点の極極難で唯一の50点台＆第4問ラスト「ホ：②」完全看破！",
-        clue: "【極秘ヒント】唯一の50点台！！第1問〔2〕満点＆第4問ラスト『ホ：②』まで見抜いたバケモノが扉の裏にいます！！",
-        mcIntro: "「さあ今週の第1位！！ミラーゲートの向こうから異次元のオーラが漏れ出しております！！パタパタ板、お願いします！！」",
-        stampText: "👑 ぶっちぎり第1位！！",
-        stampColor: "#fde047",
-        stampBg: "rgba(58, 37, 4, 0.94)",
-        danmaku: ["神キターーーーー！！", "58点バケモノすぎて草", "ホ②当てたのマジでエグい", "第3問0点なのに1位で草", "全員土下座しろｗｗｗ", "88888888👏👏👏", "圧倒的王者降臨👑"],
-        highlight: "第1問〔2〕満点(16/16) ＆ データ分析の鬼門3連撃 ＆ 第4問ラスト「ホ：②」完全撃破！",
-        comment: "圧倒的・異次元の完全勝利！！平均38.2点の極極難テストで唯一の50点台・ぶっちぎり58点を叩き出した数学界の絶対王者！！円内接四角形を16点満点で完全制圧したうえ、第2問〔2〕の鬼門『標準偏差12・相関係数0.5・平均除外』を3連撃で粉砕、極めつけは第4問ラストの『交換後2回目白ツイスト（ホ：②）』まで完全に見抜く神がかりの16/20点！！（※第3問0点すら王者のチャーミングな愛嬌！）他の4人を赤子扱いする歴史的大勝利、全員起立して拍手せよ！！",
-        rx: "【次回75点超えの処方箋】第3問（空間図形）を1問目だけ拾えば即65点超え！今の計算精度と発想力は完全にトップ層。",
-        details: [
-          { q:1, l:"〔1〕アイ / ウ", g:"-1 / 1", e:"-1 / 1", p:4, ok:true },
-          { q:1, l:"〔1〕エ・オ〜シ", g:"14, 1等", e:"04, -21, 2, 52, 3", p:10, ok:false },
-          { q:1, l:"〔2〕ス〜ホ（全6ブロック）", g:"全問正解！", e:"16/16 満点", p:16, ok:true },
-          { q:2, l:"〔1〕アイ, カキ, サ, ソタ", g:"70, 60, 1, 50", e:"70, 60, 1, 50", p:8, ok:true },
-          { q:2, l:"〔1〕ウエオ, クケコ, シスセ", g:"124, 360, 400", e:"114, 160, 120", p:7, ok:false },
-          { q:2, l:"〔2〕チツ・テ〜フ（8ブロック）", g:"112,1,5,12,5,0,11,3", e:"鬼門全制覇！", p:14, ok:true },
-          { q:2, l:"〔2〕ヘ", g:"3", e:"1", p:1, ok:false },
-          { q:3, l:"全問", g:"ナ:1,ニ:2のみ", e:"空間図形全8問", p:20, ok:false },
-          { q:4, l:"(1)ア〜(2)コ・サ", g:"12,23,518,59,45", e:"全問正解", p:10, ok:true },
-          { q:4, l:"(2)シ・ス", g:"49", e:"13", p:2, ok:false },
-          { q:4, l:"(4)セソタ〜ナニヌ", g:"800,1000,200", e:"全問正解", p:4, ok:true },
-          { q:4, l:"(4)ネノハ, ヒフヘ", g:"200, 100", e:"360, 180", p:2, ok:false },
-          { q:4, l:"(4)ホ（最終ツイスト）", g:"2", e:"2（完全看破！）", p:2, ok:true }
-        ]
-      },
-      {
-        rank: 2, name: "二村くん", badge: "才能アリ（銀メダル）", total: 43, diff: +4.8, q: [13, 17, 3, 10],
-        award: "🛡️ 全大問サバイバー賞",
-        awardDesc: "5人の中で唯一「全4大問すべてで得点」した鉄壁のバランス力！",
-        clue: "【ヒント】5人の中でただ一人、全4大問すべてで得点した堅実派！……だが1位とは絶望の15点差！！",
-        mcIntro: "「さあトップバッターはいきなり第2位！！全大問0点なしの鉄壁ファイターがミラーゲートから登場します！！」",
-        stampText: "🥈 第2位・才能アリ！",
-        stampColor: "#38bdf8",
-        stampBg: "rgba(12, 38, 61, 0.94)",
-        danmaku: ["いきなり2位キター！", "全大問0点なし偉すぎ", "でも1位と15点差ｗｗ", "堅実の二村！", "第1問の未記入もったいね〜"],
-        highlight: "全4大問すべてで得点！第3問空間図形3点確保＆第4問10点の堅実ファイト！",
-        comment: "おおっ、いきなり実力派の登場！全4大問すべてでしっかり得点をもぎ取った鉄壁のバランス型ファイター！第2問の合成変量『ニヌ：12』や第3問の四面体『高さOH』まで着実に仕留め、第4問も(2)の条件付き確率ラッシュを全問正解！……だがしかし！1位とはなんと15点もの絶望的な大差！！「優等生止まり」の殻を破れず銀メダル止まり。次は第1問の17点分もの未記入をちゃんと埋めろよな！！",
-        rx: "【次回60点超えの処方箋】全大問に手をつけられる時間配分は最強の武器。第1問の〔1〕後半と第4問の期待値立式を詰めれば首位奪取圏内！",
-        details: [
-          { q:1, l:"〔1〕アイ, ウ", g:"-1, 1", e:"-1, 1", p:4, ok:true },
-          { q:1, l:"〔2〕ス, チツテト, ナニヌ, ネノ", g:"7,5534,557,83", e:"全問正解", p:9, ok:true },
-          { q:1, l:"その他（エ〜シ,セ〜タ,ハ〜ホ）", g:"未記入", e:"-", p:17, ok:false },
-          { q:2, l:"〔1〕アイ,ウエオ,カキ,サ", g:"70,114,60,1", e:"全問正解", p:8, ok:true },
-          { q:2, l:"〔2〕チツテ,ト,ナ,ニヌ,ハヒ", g:"112,1,5,12,11", e:"全問正解", p:9, ok:true },
-          { q:2, l:"〔1〕ク〜ソタ / 〔2〕ネ〜ヘ", g:"未/4,2,6,3", e:"160〜 / 5,0,3,1", p:13, ok:false },
-          { q:3, l:"(1)ア〜カ", g:"733, 763", e:"全問正解", p:3, ok:true },
-          { q:3, l:"(1)キク〜(4)ハ", g:"1469/16221", e:"7023等", p:17, ok:false },
-          { q:4, l:"(1)ア〜(2)コ・サ", g:"全問正解", e:"12/23/518/59/45", p:10, ok:true },
-          { q:4, l:"(2)シ・ス〜(4)ホ", g:"16 / 500 / 未", e:"13 / 800〜2", p:10, ok:false }
-        ]
-      },
-      {
-        rank: 3, name: "はるとくん（ちな）", badge: "凡人（3次元アレルギー）", total: 34, diff: -4.2, q: [22, 8, 0, 4],
-        award: "📐 平面世界だけの王様賞",
-        awardDesc: "第1問全体トップ22点なのに、第3問（空間図形）を1ミリも塗らず完全スルー！",
-        clue: "【ヒント】第1問は全体ぶっちぎりトップの22点！……なのに第3問を1ミリも塗らずに完全逃亡！！",
-        mcIntro: "「続いて第3位！おや、黒柳さん……第1問はトップなのに、第3問を1ミリも塗っていない潔すぎる解答用紙が届いておりますよ！？」",
-        stampText: "📐 第3位・3次元拒否！",
-        stampColor: "#c4b5fd",
-        stampBg: "rgba(46, 16, 101, 0.94)",
-        danmaku: ["『ちな』キターーーｗｗ", "第1問トップなのに3位草", "第3問完全白紙は清々しいｗ", "3次元アレルギー発症中", "ウエオ154惜しすぎｗｗ"],
-        highlight: "第1問は全体1位（22/30点・円内接四角形満点）！なのに第3問は完全白紙！",
-        comment: "おい『ちな』！！第1問は堂々の全体トップ22点（円内接四角形〔2〕は16点満点！）で「おっ、こいつヤバいぞ！」と期待させた直後……第3問（空間図形）を1ミリも塗らずに潔く完全スルー（0点）って何なんだよ！！立体図形を見た瞬間に脳内ブレーカーがバチンッと落ちたのか！？さらに第2問ウエオで『154』（正答114）と痛恨の小学生レベル引き算ミス！2次元に引きこもってないでそろそろ3次元に出てこい！！",
-        rx: "【次回50点超えの処方箋】第1問の爆発力は5人中No.1！第2問の平方完成の検算と、第3問(1)の基本の3〜5点を拾うだけで一気に上位へ躍り出る！",
-        details: [
-          { q:1, l:"〔1〕ウ, エ・オ, ケ", g:"1, 04, 2", e:"全問正解", p:6, ok:true },
-          { q:1, l:"〔1〕アイ, カキ〜シ", g:"10 / 未 / 4", e:"-1, -21, 52, 3", p:8, ok:false },
-          { q:1, l:"〔2〕ス〜ホ（全6ブロック）", g:"全問正解！", e:"16/16 満点", p:16, ok:true },
-          { q:2, l:"〔1〕アイ,カキ,サ / 〔2〕ト", g:"70,60,1 / 1", e:"全問正解", p:8, ok:true },
-          { q:2, l:"〔1〕ウエオ等 / 〔2〕チ〜ヘ", g:"154,560,113等", e:"114,160,112等", p:22, ok:false },
-          { q:3, l:"全問", g:"完全白紙", e:"-", p:20, ok:false },
-          { q:4, l:"(1)ア・イ, ウ・エ", g:"12, 23", e:"12, 23", p:4, ok:true },
-          { q:4, l:"(2)オ〜(4)ホ", g:"936,12,23等", e:"518,59,45等", p:16, ok:false }
-        ]
-      },
-      {
-        rank: 4, name: "田中陸くん", badge: "才能ナシ（ギリ最下位回避）", total: 30, diff: -8.2, q: [10, 17, 3, 0],
-        award: "💤 試験中ログアウト賞",
-        awardDesc: "第2問クケコ「160」（★★★）を5人中唯一正解したのに、第1問〔1〕＆第4問が完全白紙！",
-        clue: "【ヒント】最下位はギリ回避！……でも第1問〔1〕も第4問も完全白紙！試験中どこへ消えてた！？",
-        mcIntro: "「さあラストはギリギリ最下位を回避した第4位！……といっても70分のうち半分は寝ていた疑惑が浮上しております！！」",
-        stampText: "😮‍💨 ギリ最下位回避！",
-        stampColor: "#fdba74",
-        stampBg: "rgba(67, 20, 7, 0.94)",
-        danmaku: ["最下位回避おめ…なのか？ｗ", "160唯一正解はマジ天才", "でも第4問0点は草", "試験中寝てた説ｗｗｗ", "解けば取れるのに勿体なすぎ！"],
-        highlight: "第2問クケコ「160」（★★★）を5人中唯一正解！なのに第1問〔1〕＆第4問が完全白紙！",
-        comment: "最下位はギリギリ免れたけど、全然喜ぶなよ！！第2問の超難関クケコ『160』（★★★）を5人中ただ一人ぶち抜いたセンスは本物なのに、第1問〔1〕も第4問も清々しいほどの完全白紙（0点）って、お前70分のうち半分は寝てたのか！？異世界にログアウトしてたのか！？「解いたところの正答率は高いのに半分以上解いてない」という受験生として一番ダサい自滅パターン！！次はちゃんと起きて全問マークしろ！！",
-        rx: "【次回50点超えの処方箋】解いた設問の精度は驚異的（ほぼ無ミス）。1大問15分のタイマーを意識して、第1問〔1〕と第4問(1)(2)を必ず触ろう！",
-        details: [
-          { q:1, l:"〔1〕全問", g:"完全白紙", e:"-", p:14, ok:false },
-          { q:1, l:"〔2〕ス〜ヌ", g:"7,733,5534,557", e:"全問正解", p:10, ok:true },
-          { q:1, l:"〔2〕ネ〜ホ", g:"未記入", e:"83, 49312", p:6, ok:false },
-          { q:2, l:"〔1〕アイ〜サ（クケコ160含む！）", g:"70,114,60,160,1", e:"5人中唯一の160！", p:11, ok:true },
-          { q:2, l:"〔2〕チツテ,ト,ナ", g:"112, 1, 5", e:"全問正解", p:6, ok:true },
-          { q:2, l:"〔1〕シスセ〜 / 〔2〕ニヌ〜", g:"未記入", e:"120,50 / 12〜1", p:13, ok:false },
-          { q:3, l:"(1)ア〜カ", g:"733, 763", e:"全問正解", p:3, ok:true },
-          { q:3, l:"(1)キク〜(4)ハ", g:"未記入", e:"-", p:17, ok:false },
-          { q:4, l:"全問", g:"完全白紙", e:"-", p:20, ok:false }
-        ]
-      },
-      {
-        rank: 5, name: "横井くん（東すすむ）", badge: "映す価値なし（最下位）", total: 26, diff: -12.2, q: [19, 6, 1, 0],
-        award: "🕵️ 偽名提出＆完全ガス欠賞",
-        awardDesc: "氏名欄に「東 すすむ」と書いて第1問カキク唯一正解→後半まるごと蒸発して最下位！",
-        clue: "【🚨 緊急速報】マークシートに謎の偽名『東 すすむ』と書いた容疑者が、後半完全ガス欠で最下位に転落！！",
-        mcIntro: "「🚨 緊急速報！！今週の最下位・映す価値なしが決定しました！！おっと、謎の偽名で逃げ切ろうとした容疑者がミラーゲートに連行されております！！」",
-        stampText: "💀 映す価値なし（最下位）",
-        stampColor: "#fb7185",
-        stampBg: "rgba(69, 10, 26, 0.96)",
-        danmaku: ["東すすむ誰だよｗｗｗｗ", "偽名バレてて草", "後半1ミリも進んでないｗｗ", "罰ゲーム確定おつかれ！！💀", "カキク唯一正解なのに最下位ｗ", "ガス欠すぎて爆笑", "正座しろｗｗｗ"],
-        highlight: "第1問カキ・ク「-2, 1」（★★★）を5人中唯一正解！からの後半完全ガス欠で最下位転落！",
-        comment: "はい映す価値なし確定ーー！！氏名欄に『東 すすむ』とかいう謎の偽名を堂々と書いて逃げ切ろうとしたけど、バッチリ特定されてるからな！！第1問の超難関カキ・ク『-2, 1』（★★★）を5人中ただ一人仕留める謎の瞬間火力をぶっ放した直後、第2問の途中でバッテリー残量0%になって完全フリーズ！！第2問後半・第3問後半・第4問を丸ごと蒸発させて文句なしの最下位26点！！『東 すすむ』どころか後半1ミリも進んでねぇじゃねぇか！！今すぐ罰ゲームルーレットの前に正座しろ！！",
-        rx: "【次回脱・最下位の処方箋】第1問の難問突破力は本物！難問に時間を使いすぎて後半が蒸発しているため「15分で強制次問」ルールを徹底しよう！",
-        details: [
-          { q:1, l:"〔1〕アイ〜カキ・ク", g:"-1,1,04,-21", e:"5人中唯一カキク！", p:8, ok:true },
-          { q:1, l:"〔1〕ケ, コ〜シ", g:"3 / 未記入", e:"2, 52, 3", p:6, ok:false },
-          { q:1, l:"〔2〕セ〜ノ", g:"733,5534,557,83", e:"全問正解", p:11, ok:true },
-          { q:1, l:"〔2〕ス, ハ〜ホ", g:"未記入", e:"7, 49312", p:5, ok:false },
-          { q:2, l:"〔1〕アイ,ウエオ,カキ", g:"70,114,60", e:"全問正解", p:6, ok:true },
-          { q:2, l:"〔1〕ク〜〔2〕ヘ", g:"完全白紙", e:"-", p:24, ok:false },
-          { q:3, l:"(1)ア・イ・ウ", g:"733", e:"733", p:1, ok:true },
-          { q:3, l:"(1)エ〜(4)ハ", g:"完全白紙", e:"-", p:19, ok:false },
-          { q:4, l:"全問", g:"完全白紙", e:"-", p:20, ok:false }
-        ]
-      }
-    ];
+    <!-- タイトル待機カード（初期状態） -->
+    <div id="intro-card" class="pointer-events-auto w-full max-w-md momo-panel rounded-3xl p-5 text-center mb-3">
+      <div class="inline-block px-3 py-1 rounded-full bg-red-600 text-yellow-200 text-xs font-black mb-2 shadow">🚂 3D日本列島すごろく決算発表 🚂</div>
+      <h1 class="text-2xl sm:text-3xl font-black text-rose-700 leading-tight mb-2">
+        第9回 極極難<br>数学電鉄 順位発表!!
+      </h1>
+      <p class="text-xs sm:text-sm font-bold text-amber-950 mb-4 leading-relaxed">
+        発表順は <span class="text-red-600 font-black">2位 → 3位 → 1位 → 5位 → 4位</span>!!<br>
+        3D SLが駅を進み、サイコロ＆<span class="text-purple-700 font-black">偽物看板ブチ破り</span>、最下位には<span class="text-red-700 font-black">3Dキングボンビー</span>が降臨します!!
+      </p>
+      <div class="flex flex-col gap-2.5">
+        <button id="btn-start-auto" type="button" class="momo-btn w-full py-3.5 rounded-2xl text-lg font-black tracking-wide">
+          🚂 出発進行!!（自動で全自動発表）
+        </button>
+        <button id="btn-start-manual" type="button" class="w-full py-2.5 rounded-2xl bg-amber-900 text-yellow-200 border-2 border-amber-500 text-sm font-black shadow active:scale-95">
+          🎲 1駅ずつ自分のペースで進む
+        </button>
+      </div>
+    </div>
 
-    let punishments = [
-      "👑 1位（若山くん）に自販機で好きなジュースをおごり「数学の神様ありがとう」と3秒敬礼",
-      "📐 第3問（空間図形）の外接球の求め方を30秒以内に熱血解説する",
-      "🎤 全力の一発ギャグ or ガチものまねを10秒間やり切る（スベったらもう1回）",
-      "📝 次回のマークシート氏名欄に「本名＋決意の一言」を全力楷書で書く",
-      "🔥 1位の目の前で「次こそ必ず超えます」とカメラ目線で3回宣誓する",
-      "🌶️ 激すっぱ/激苦ドリンク（またはブラックコーヒー一気）を無表情で飲み切る",
-      "🧠 第4問ラスト「ホ：②になる理由」を3行で完璧に暗唱する",
-      "🙇 最下位専用：今日の帰り道ずっと語尾に「〜でござる」をつけて喋る"
-    ];
+    <!-- ドラマチック演出テロップ＆偽物粉砕オーバーレイ -->
+    <div id="drama-box" class="hidden pointer-events-none fixed inset-x-0 top-1/4 z-30 flex flex-col items-center px-4 shatter-stage">
+      <div id="drama-status" class="px-4 py-1.5 rounded-full bg-black/80 border-2 border-yellow-300 text-yellow-300 text-sm sm:text-base font-black mb-3 shadow-xl">
+        🎲 サイコロ回転中!!
+      </div>
+      <!-- 偽物看板コンテナ（割れる！） -->
+      <div id="fake-sign-wrap" class="hidden relative w-full max-w-sm h-32">
+        <div id="fake-whole" class="absolute inset-0 rounded-2xl bg-gradient-to-b from-blue-600 to-blue-900 border-4 border-white shadow-2xl flex flex-col items-center justify-center px-3 fake-slam">
+          <div id="fake-rank-txt" class="text-yellow-300 text-lg font-black momo-stroke-sm">第○位</div>
+          <div id="fake-name-txt" class="text-white text-3xl sm:text-4xl font-black momo-stroke">〇〇〇〇社長!!</div>
+        </div>
+        <div id="fake-shard-l" class="hidden absolute inset-0 rounded-2xl bg-gradient-to-b from-blue-600 to-blue-900 border-4 border-white flex flex-col items-center justify-center" style="clip-path: polygon(0 0, 56% 0, 44% 100%, 0 100%);">
+          <div class="fake-shard-rank text-yellow-300 text-lg font-black"></div>
+          <div class="fake-shard-name text-white text-3xl font-black"></div>
+        </div>
+        <div id="fake-shard-r" class="hidden absolute inset-0 rounded-2xl bg-gradient-to-b from-blue-600 to-blue-900 border-4 border-white flex flex-col items-center justify-center" style="clip-path: polygon(56% 0, 100% 0, 100% 100%, 44% 100%);">
+          <div class="fake-shard-rank text-yellow-300 text-lg font-black"></div>
+          <div class="fake-shard-name text-white text-3xl font-black"></div>
+        </div>
+      </div>
+    </div>
 
-    let step = 0, opened = [], chartRank = null, animating = false, spinning = false, decidedPunish = null, soundOn = true, voiceOn = true, audioCtx = null;
-    let spinTimer = null, timeouts = [];
-    let chartInstances = { pie: null, radar: null, bar: null };
+    <!-- 本物発表カード（3Dマップ下部オーバーレイ） -->
+    <div id="reveal-card" class="hidden pointer-events-auto w-full max-w-md rounded-3xl p-4 mb-2 pop-reveal">
+      <div class="flex items-center justify-between gap-2 mb-1.5">
+        <span id="rc-rank-badge" class="px-3 py-1 rounded-full text-sm font-black shadow">第2位</span>
+        <span id="rc-station" class="text-xs font-black px-2.5 py-0.5 rounded-full bg-black/20">🚉 〇〇駅 到着</span>
+      </div>
+      <div class="flex items-end justify-between gap-2 border-b-2 border-black/15 pb-2 mb-2">
+        <div class="min-w-0">
+          <div id="rc-title" class="text-[11px] font-black text-rose-700">称号</div>
+          <div id="rc-name" class="text-2xl sm:text-3xl font-black truncate">〇〇くん</div>
+        </div>
+        <div class="text-right shrink-0">
+          <div class="text-[10px] font-black opacity-75">総資産（得点）</div>
+          <div class="text-3xl sm:text-4xl font-black leading-none text-rose-600"><span id="rc-score">0</span><span class="text-base ml-0.5">点</span></div>
+        </div>
+      </div>
+      <!-- 大問別ミニメーター -->
+      <div id="rc-qbars" class="grid grid-cols-4 gap-1.5 mb-2.5 text-center"></div>
+      <!-- 辛口罵倒 / 1位爆褒めコメント -->
+      <div id="rc-comment" class="rounded-xl p-2.5 text-xs sm:text-sm font-black leading-snug mb-3"></div>
+      <!-- 次へボタン -->
+      <div class="flex gap-2">
+        <button id="btn-next" type="button" class="momo-btn flex-1 py-2.5 rounded-xl text-sm sm:text-base font-black">
+          🚂 次の駅へ出発!!
+        </button>
+        <button id="btn-toggle-auto" type="button" class="px-3 py-2.5 rounded-xl bg-slate-900 text-yellow-300 border-2 border-yellow-300 text-xs font-black">
+          ▶ 自動
+        </button>
+      </div>
+    </div>
 
-    const byRank = (r) => STUDENTS.find(c => c.rank === r);
-    const wait = (ms) => new Promise(res => { const id = setTimeout(res, ms); timeouts.push(id); });
-    const clearAllTimers = () => { timeouts.forEach(clearTimeout); timeouts = []; };
+    <!-- 全員発表完了後のサマリー誘導カード -->
+    <div id="finale-card" class="hidden pointer-events-auto w-full max-w-md momo-panel rounded-3xl p-4 text-center mb-2 pop-reveal">
+      <div class="text-xs font-black text-red-600 mb-1">🎉 9年目 3月大決算 完了!! 🎉</div>
+      <h2 class="text-xl font-black text-amber-950 mb-2">全5名の決算が出揃いました!!</h2>
+      <div id="finale-ranking-list" class="space-y-1.5 text-left mb-3"></div>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btn-go-charts" type="button" class="momo-btn py-2.5 rounded-xl text-xs sm:text-sm font-black">📊 決算グラフを見る</button>
+        <button id="btn-go-penalty" type="button" class="momo-btn-red py-2.5 rounded-xl text-xs sm:text-sm font-black">😈 罰ゲーム決定戦へ</button>
+      </div>
+      <button id="btn-replay" type="button" class="mt-2 w-full py-1.5 rounded-xl bg-amber-900/15 text-amber-950 text-xs font-black">🔄 もう1回3D発表を再生する</button>
+    </div>
 
-    // =========================================================================
-    // NOISY TV VARIETY STUDIO AUDIO ENGINE (WEB AUDIO SYNTH + JAPANESE MC VOICE)
-    // =========================================================================
-    function getAudio() {
-      if (!soundOn) return null;
-      if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
-      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
-      return audioCtx;
+  </main>
+
+  <!-- ========== VIEW 2: 決算グラフ（円グラフ＆レーダー＆比較表） ========== -->
+  <section id="view-charts" class="hidden flex-1 px-3 py-3 overflow-y-auto">
+    <div class="max-w-2xl mx-auto space-y-4">
+      <div class="momo-panel rounded-3xl p-4">
+        <h2 class="text-lg font-black text-rose-700 mb-1">🥧 総得点シェア 円グラフ（誰が一番稼いだ？）</h2>
+        <p class="text-xs font-bold text-amber-900/80 mb-2">5人の合計点に対する各社長の得点占有率をチェック！</p>
+        <div class="relative h-64 w-full">
+          <canvas id="pie-chart"></canvas>
+        </div>
+      </div>
+
+      <div class="momo-panel rounded-3xl p-4">
+        <h2 class="text-lg font-black text-blue-800 mb-1">🕸️ 大問別レーダー分析（第1〜4問の得意・弱点）</h2>
+        <p class="text-xs font-bold text-amber-900/80 mb-2">第3問（空間図形・20点）で全員が壊滅した地獄の記録…</p>
+        <div class="relative h-72 w-full">
+          <canvas id="radar-chart"></canvas>
+        </div>
+      </div>
+
+      <div class="momo-panel rounded-3xl p-4">
+        <h2 class="text-lg font-black text-amber-950 mb-2">📋 9年目 決算ランキング詳細</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm font-black border-collapse">
+            <thead>
+              <tr class="bg-amber-900 text-yellow-200">
+                <th class="p-2 rounded-tl-lg">順位</th>
+                <th class="p-2 text-left">社長名</th>
+                <th class="p-2">Q1<span class="text-[10px] block opacity-75">/30</span></th>
+                <th class="p-2">Q2<span class="text-[10px] block opacity-75">/30</span></th>
+                <th class="p-2">Q3<span class="text-[10px] block opacity-75">/20</span></th>
+                <th class="p-2">Q4<span class="text-[10px] block opacity-75">/20</span></th>
+                <th class="p-2 rounded-tr-lg">合計</th>
+              </tr>
+            </thead>
+            <tbody id="score-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== VIEW 3: キングボンビー罰ゲームルーレット ========== -->
+  <section id="view-penalty" class="hidden flex-1 px-3 py-3 overflow-y-auto">
+    <div class="max-w-md mx-auto momo-panel rounded-3xl p-5 text-center">
+      <div class="inline-block px-3 py-1 rounded-full bg-purple-800 text-yellow-300 text-xs font-black mb-2">😈 キングボンビーの悪行ルーレット 😈</div>
+      <h2 class="text-2xl font-black text-red-700 mb-1">最下位・横井社長 罰ゲーム決定戦!!</h2>
+      <p class="text-xs font-bold text-amber-950 mb-3">ボタン一発で3Dサイコロ＆ルーレットが発動！逃げ場なし！</p>
+
+      <div id="roulette-display" class="rounded-2xl bg-gradient-to-b from-purple-950 to-red-950 border-4 border-yellow-400 p-5 mb-4 shadow-inner min-h-[116px] flex flex-col items-center justify-center">
+        <div id="roulette-tag" class="text-xs font-black text-yellow-300 mb-1">😈 どの悪行が選ばれるか…？</div>
+        <div id="roulette-text" class="text-xl sm:text-2xl font-black text-white momo-stroke">ルーレットを回せ!!</div>
+      </div>
+
+      <button id="btn-spin-penalty" type="button" class="momo-btn-red w-full py-3.5 rounded-2xl text-lg font-black mb-4">
+        😈 キングボンビー悪行スタート!!
+      </button>
+
+      <div class="text-left bg-amber-100/90 rounded-2xl p-3 border-2 border-amber-400">
+        <div class="text-xs font-black text-amber-900 mb-1.5">📜 収録されている罰ゲーム一覧（全8種）</div>
+        <ul id="penalty-list" class="text-xs font-bold text-amber-950 space-y-1"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ボトムナビゲーション（スマホ親指操作） -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-gradient-to-r from-red-800 via-rose-700 to-red-800 border-t-4 border-yellow-300 px-2 py-1.5 flex justify-around shadow-2xl">
+    <button id="nav-stage" type="button" class="nav-btn flex-1 py-1.5 rounded-xl bg-yellow-300 text-red-950 font-black text-xs sm:text-sm mx-1 shadow">🚂 3D発表</button>
+    <button id="nav-charts" type="button" class="nav-btn flex-1 py-1.5 rounded-xl bg-black/25 text-white font-black text-xs sm:text-sm mx-1">📊 決算グラフ</button>
+    <button id="nav-penalty" type="button" class="nav-btn flex-1 py-1.5 rounded-xl bg-black/25 text-white font-black text-xs sm:text-sm mx-1">😈 罰ゲーム</button>
+  </nav>
+</div>
+
+<script>
+// ============================================================================
+// 1. 第9回 採点結果データ（100% 検証済み実データ）＆ 2→3→1→5→4位 発表順
+// ============================================================================
+const STUDENTS = [
+  {
+    rank: 1, name: "若山くん（駿河）", shortName: "若山社長", total: 58,
+    q: [20, 22, 0, 16], color: "#eab308",
+    station: "🏯 黄金の数学御殿駅（目的地）",
+    title: "👑 絶対王者・大富豪社長!!",
+    fakeName: "二村社長",
+    isBonby: false, isKing: true,
+    comment: "【爆褒め】ぶっちぎりの58点で目的地一番乗り!! 第1問20・第2問22・第4問16と極極難を涼しい顔で粉砕する圧倒的剛腕!! 第3問0点すら『他の4人も全員死んでるから誤差』と言い切れる王者の風格!! 今すぐ物件を買い占めろ!!",
+    danmaku: ["若山社長つよすぎｗｗｗ", "目的地到着おめ！！", "58点はバケモノ", "大問4で16点エグい", "👑絶対王者ｷﾀ━━(ﾟ∀ﾟ)━━!!", "銀河鉄道カード発動!!"]
+  },
+  {
+    rank: 2, name: "二村くん", shortName: "二村社長", total: 43,
+    q: [13, 17, 3, 10], color: "#3b82f6",
+    station: "🚅 準優勝エクスプレス駅",
+    title: "🥈 安定の堅実派・銀メダル社長",
+    fakeName: "はると社長",
+    isBonby: false, isKing: false,
+    comment: "【総評】43点で堂々の2位フィニッシュ!! 全大問でコツコツ得点をもぎ取る堅実経営が光ったが、1位若山社長とは15点差!! ここで満足してると次のターンでスリの銀次にやられるぞ!! 第1問13点の取りこぼしを今すぐ回収せよ!!",
+    danmaku: ["二村くん2位ナイス！", "安定感あるな〜", "第3問で3点取ったの偉いｗ", "1位まであと15点!!", "急行カードで追い上げろ！"]
+  },
+  {
+    rank: 3, name: "はるとくん（ちな）", shortName: "はると社長", total: 34,
+    q: [22, 8, 0, 4], color: "#10b981",
+    station: "🎢 ジェットコースター駅",
+    title: "🥉 第1問だけ全盛期・一発屋社長",
+    fakeName: "田中陸社長",
+    isBonby: false, isKing: false,
+    comment: "【辛口ツッコミ】第1問はまさかの22点で全体1位!! なのに第2問8点・第3問0点・第4問4点と後半で完全にガス欠＆脱線事故!! ロケットスタートした瞬間にエンストするポンコツ蒸気機関車か!! 後半のスタミナを買い直せ!!",
+    danmaku: ["第1問22点で全体1位なのにｗｗ", "後半の失速エグすぎ草", "燃料切れで停車中🚂💨", "第3問0点仲間ｗ", "3位死守おめでとう（？）"]
+  },
+  {
+    rank: 4, name: "田中陸くん", shortName: "田中陸社長", total: 30,
+    q: [10, 17, 3, 0], color: "#f97316",
+    station: "💦 ギリギリ最下位回避駅",
+    title: "😅 ボンビーなすりつけ成功社長",
+    fakeName: "横井社長",
+    isBonby: true, isKing: false,
+    comment: "【辛口罵倒】30点でギリギリ最下位回避!! 第2問17点は見事だが、第4問確率0点はもはやサイコロの目が全部0だったレベル!! 横井くんに貧乏神をなすりつけて生き延びただけの薄氷4位、次こそキングボンビーの餌食だぞ!!",
+    danmaku: ["第4問0点はやばいｗｗ", "ギリ4位で草", "なすりつけ成功乙！！", "確率0点＝サイコロ振れない", "第2問17点だけで生き延びた男"]
+  },
+  {
+    rank: 5, name: "横井くん（東すすむ）", shortName: "横井社長", total: 26,
+    q: [19, 6, 1, 0], color: "#ef4444",
+    station: "🌋 キングボンビー地獄駅（最下位）",
+    title: "😈 キングボンビー憑依・破産確定社長",
+    fakeName: "若山社長",
+    isBonby: true, isKing: false,
+    comment: "【超辛口罵倒】26点で堂々の最下位＆キングボンビー降臨!! 第1問19点で『おっ、今日いけるか？』と一瞬だけ夢を見させておいて、第2問6点・第3問1点・第4問0点の地獄の急降下!! 赤マス3連踏み＋デビルカード全盛り!! 今すぐ罰ゲームルーレットを回せ!!",
+    danmaku: ["キングボンビー降臨ｷﾀ━━━━(ﾟ∀ﾟ)━━━━!!", "26点ｗｗｗｗ", "第4問0点・第3問1点地獄絵図", "赤マス踏みすぎワロタ", "罰ゲーム確定演出🔥🔥🔥", "東すすむ→西へ後退中ｗ"]
+  }
+];
+
+// 発表順：2位(idx1) → 3位(idx2) → 1位(idx0) → 5位(idx4) → 4位(idx3)
+const REVEAL_ORDER = [1, 2, 0, 4, 3];
+
+const PENALTIES = [
+  "🥤 1位・若山社長に自販機で好きなジュースを即おごる！",
+  "🎤 全員の前で「俺がキングボンビーだ!!」と全力3秒宣言！",
+  "📐 第3問（空間図形）を今夜中に解き直してノート写真をLINE提出！",
+  "💪 腕立て伏せ15回（1点につきじゃないだけ優しい）！",
+  "🗣️ 次の模試の目標点を大声で宣言し、未達なら罰ゲーム2倍！",
+  "🍫 参加者全員にチョコまたはお菓子を1個ずつ献上する！",
+  "📱 1時間だけグループ内の語尾を「〜だボンビー」にする！",
+  "🏃 スクワット20回しながら「余弦定理の公式」を暗唱する！"
+];
+
+// ============================================================================
+// 2. Tone.js 桃鉄風サウンドエンジン（ミュート切替付き・初回タップ起動）
+// ============================================================================
+let audioReady = false;
+let isMuted = false;
+let polySynth, bassSynth, metalSynth, noiseSynth;
+
+async function initAudio() {
+  if (audioReady) return;
+  try {
+    await Tone.start();
+    polySynth = new Tone.PolySynth(Tone.Synth, {
+      oscillator: { type: "triangle" },
+      envelope: { attack: 0.015, decay: 0.16, sustain: 0.25, release: 0.35 }
+    }).toDestination();
+    polySynth.volume.value = -7;
+
+    bassSynth = new Tone.MonoSynth({
+      oscillator: { type: "sawtooth" },
+      filter: { Q: 2, type: "lowpass", rolloff: -12 },
+      envelope: { attack: 0.02, decay: 0.2, sustain: 0.4, release: 0.3 }
+    }).toDestination();
+    bassSynth.volume.value = -10;
+
+    noiseSynth = new Tone.NoiseSynth({
+      noise: { type: "white" },
+      envelope: { attack: 0.005, decay: 0.22, sustain: 0 }
+    }).toDestination();
+    noiseSynth.volume.value = -8;
+
+    audioReady = true;
+  } catch (e) {}
+}
+
+function playTrainChug() {
+  if (!audioReady || isMuted) return;
+  const now = Tone.now();
+  // 桃鉄風の陽気なシュッポッポ＆マーチフレーズ
+  const notes = ["C5", "E5", "G5", "A5", "G5", "E5", "F5", "D5"];
+  notes.forEach((n, i) => {
+    polySynth.triggerAttackRelease(n, "16n", now + i * 0.14);
+  });
+  for (let i = 0; i < 6; i++) {
+    noiseSynth.triggerAttackRelease("32n", now + i * 0.18);
+  }
+}
+
+function playDiceRoll() {
+  if (!audioReady || isMuted) return;
+  const now = Tone.now();
+  for (let i = 0; i < 7; i++) {
+    polySynth.triggerAttackRelease(i % 2 === 0 ? "G5" : "C6", "32n", now + i * 0.085);
+  }
+}
+
+function playShatterBoom() {
+  if (!audioReady || isMuted) return;
+  const now = Tone.now();
+  noiseSynth.triggerAttackRelease("8n", now);
+  bassSynth.triggerAttackRelease("C2", "4n", now);
+  polySynth.triggerAttackRelease(["C6", "F#6", "B6"], "16n", now + 0.03);
+}
+
+function playFanfareKing() {
+  if (!audioReady || isMuted) return;
+  const now = Tone.now();
+  // 目的地到着ファンファーレ！
+  const seq = [
+    ["C5", 0, "8n"], ["C5", 0.14, "8n"], ["C5", 0.28, "8n"],
+    ["F5", 0.44, "4n"], ["G5", 0.72, "8n"], ["A5", 0.88, "4n"],
+    ["C6", 1.15, "2n"]
+  ];
+  seq.forEach(([n, t, d]) => polySynth.triggerAttackRelease(n, d, now + t));
+  polySynth.triggerAttackRelease(["C4", "E4", "G4", "C5"], "2n", now + 1.15);
+}
+
+function playFanfareNormal() {
+  if (!audioReady || isMuted) return;
+  const now = Tone.now();
+  [["G4",0],["C5",0.12],["E5",0.24],["G5",0.38]].forEach(([n,t]) => {
+    polySynth.triggerAttackRelease(n, "8n", now + t);
+  });
+}
+
+function playBonbyDoom() {
+  if (!audioReady || isMuted) return;
+  const now = Tone.now();
+  // キングボンビー降臨の不穏な重低音ブラス
+  [["C2", 0], ["B1", 0.22], ["Bb1", 0.44], ["A1", 0.68], ["Eb1", 0.95]].forEach(([n, t]) => {
+    bassSynth.triggerAttackRelease(n, "4n", now + t);
+  });
+  polySynth.triggerAttackRelease(["C4", "F#4", "B4"], "2n", now + 0.95);
+  noiseSynth.triggerAttackRelease("4n", now + 0.95);
+}
+
+// ============================================================================
+// 3. THREE.JS 本格3D 桃鉄ワールド（島・富士山・線路・3D機関車・サイコロ・キングボンビー）
+// ============================================================================
+let scene, camera, renderer;
+let trainGroup, trainSmoke = [], diceMesh, bonbyGroup, crownGroup;
+let trackCurve, trainProgress = 0.04, targetProgress = 0.04;
+let diceSpinning = false, diceTimer = 0;
+let bonbyActive = false, bonbyDropY = 14;
+let crownActive = false;
+let skyColorTarget = new THREE.Color(0x38bdf8);
+let camTargetPos = new THREE.Vector3(0, 10, 16);
+let camLookAtTarget = new THREE.Vector3(0, 1, 0);
+let clock = new THREE.Clock();
+
+const STATION_TS = [0.16, 0.34, 0.56, 0.78, 0.94]; // 5駅の位置（2位→3位→1位→5位→4位）
+
+function makeDiceTexture(num) {
+  const c = document.createElement("canvas");
+  c.width = 128; c.height = 128;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#fffdf5";
+  ctx.fillRect(0, 0, 128, 128);
+  ctx.strokeStyle = "#d97706";
+  ctx.lineWidth = 8;
+  ctx.strokeRect(4, 4, 120, 120);
+  ctx.fillStyle = num === 1 ? "#dc2626" : "#111827";
+  const r = num === 1 ? 20 : 12;
+  const pts = {
+    1: [[64,64]],
+    2: [[36,36],[92,92]],
+    3: [[34,34],[64,64],[94,94]],
+    4: [[36,36],[92,36],[36,92],[92,92]],
+    5: [[34,34],[94,34],[64,64],[34,94],[94,94]],
+    6: [[36,30],[92,30],[36,64],[92,64],[36,98],[92,98]]
+  }[num];
+  pts.forEach(([x,y]) => {
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2); ctx.fill();
+  });
+  return new THREE.CanvasTexture(c);
+}
+
+function initThree() {
+  const canvas = document.getElementById("three-canvas");
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x38bdf8);
+  scene.fog = new THREE.FogExp2(0x38bdf8, 0.018);
+
+  camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 160);
+  camera.position.set(0, 11, 18);
+
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+
+  // ライティング
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x166534, 0.85);
+  scene.add(hemi);
+  const sun = new THREE.DirectionalLight(0xfffbeb, 1.1);
+  sun.position.set(14, 24, 12);
+  sun.castShadow = true;
+  scene.add(sun);
+
+  // 海（キラキラ青い水面）
+  const sea = new THREE.Mesh(
+    new THREE.PlaneGeometry(180, 180),
+    new THREE.MeshPhongMaterial({ color: 0x0284c7, shininess: 65 })
+  );
+  sea.rotation.x = -Math.PI / 2;
+  sea.position.y = -0.5;
+  scene.add(sea);
+
+  // 桃鉄・緑の3D日本列島ボード
+  const island = new THREE.Mesh(
+    new THREE.CylinderGeometry(12.5, 13.8, 1.1, 24),
+    new THREE.MeshLambertMaterial({ color: 0x4ade80 })
+  );
+  island.position.set(0, -0.35, 0);
+  island.scale.set(1.25, 1, 0.88);
+  scene.add(island);
+
+  // 富士山（雪化粧付き3Dコーン！）
+  const fujiBase = new THREE.Mesh(
+    new THREE.ConeGeometry(3.4, 4.6, 16),
+    new THREE.MeshLambertMaterial({ color: 0x2563eb })
+  );
+  fujiBase.position.set(-7.5, 2.3, -4.5);
+  scene.add(fujiBase);
+  const fujiSnow = new THREE.Mesh(
+    new THREE.ConeGeometry(1.3, 1.75, 16),
+    new THREE.MeshLambertMaterial({ color: 0xffffff })
+  );
+  fujiSnow.position.set(-7.5, 3.8, -4.5);
+  scene.add(fujiSnow);
+
+  // かわいい3D桜＆木々
+  const treeCoords = [[-10, 2], [-5, 5], [7, -5], [9, 3], [-2, -6], [4, 6], [-8, -1]];
+  treeCoords.forEach(([tx, tz], i) => {
+    const trunk = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.16, 0.22, 0.9, 8),
+      new THREE.MeshLambertMaterial({ color: 0x78350f })
+    );
+    trunk.position.set(tx, 0.6, tz);
+    scene.add(trunk);
+    const leaves = new THREE.Mesh(
+      new THREE.DodecahedronGeometry(0.75),
+      new THREE.MeshLambertMaterial({ color: i % 2 === 0 ? 0xf472b6 : 0x16a34a })
+    );
+    leaves.position.set(tx, 1.35, tz);
+    scene.add(leaves);
+  });
+
+  // ふわふわ3D雲
+  for (let i = 0; i < 8; i++) {
+    const cg = new THREE.Group();
+    for (let j = 0; j < 3; j++) {
+      const puff = new THREE.Mesh(
+        new THREE.SphereGeometry(0.9 + j * 0.15, 10, 10),
+        new THREE.MeshLambertMaterial({ color: 0xffffff })
+      );
+      puff.position.set((j - 1) * 0.9, (j === 1 ? 0.25 : 0), 0);
+      cg.add(puff);
     }
+    cg.position.set(-16 + i * 5, 9 + (i % 3) * 1.6, -12 - (i % 2) * 5);
+    scene.add(cg);
+  }
 
-    function speakMC(text, rate = 1.18, pitch = 1.12) {
-      if (!voiceOn || !("speechSynthesis" in window)) return;
-      try {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = "ja-JP";
-        u.rate = rate;
-        u.pitch = pitch;
-        u.volume = 1.0;
-        window.speechSynthesis.speak(u);
-      } catch (e) {}
-    }
+  // すごろく3D線路カーブ
+  trackCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-10.5, 0.26, 4.5),
+    new THREE.Vector3(-6.0,  0.26, 5.2),
+    new THREE.Vector3(-1.5,  0.26, 2.2),
+    new THREE.Vector3( 3.2,  0.26, 4.4),
+    new THREE.Vector3( 8.2,  0.26, 1.5),
+    new THREE.Vector3( 7.0,  0.26, -3.5),
+    new THREE.Vector3( 1.2,  0.26, -4.6),
+    new THREE.Vector3(-3.5,  0.26, -2.5)
+  ]);
 
-    function makeNoiseBuffer(ctx, duration) {
-      const len = Math.floor(ctx.sampleRate * duration);
-      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-      const data = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
-      return buf;
-    }
+  // 3D線路チューブ
+  const railGeo = new THREE.TubeGeometry(trackCurve, 80, 0.14, 8, false);
+  const railMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.5, roughness: 0.4 });
+  scene.add(new THREE.Mesh(railGeo, railMat));
 
-    function playFlap(pitch = 720) {
-      const ctx = getAudio(); if (!ctx) return;
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = "triangle"; o.frequency.setValueAtTime(pitch, ctx.currentTime);
-      o.frequency.exponentialRampToValueAtTime(140, ctx.currentTime + 0.038);
-      g.gain.setValueAtTime(0.14, ctx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.045);
-      o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.05);
-    }
+  // 桃鉄の青マス・赤マス・黄マスを線路上に配置！
+  const tileColors = [0x2563eb, 0xfacc15, 0x2563eb, 0xef4444, 0x2563eb, 0xfacc15, 0xef4444, 0x2563eb, 0xeab308, 0x2563eb, 0xef4444, 0x2563eb, 0xef4444, 0xfacc15];
+  for (let i = 0; i < 24; i++) {
+    const t = i / 23;
+    const pt = trackCurve.getPoint(t);
+    const col = tileColors[i % tileColors.length];
+    const tile = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.62, 0.68, 0.18, 16),
+      new THREE.MeshLambertMaterial({ color: col })
+    );
+    tile.position.set(pt.x, 0.25, pt.z);
+    scene.add(tile);
+  }
 
-    function playHeartbeat() {
-      const ctx = getAudio(); if (!ctx) return;
-      const now = ctx.currentTime;
-      [0, 0.17].forEach(d => {
-        const o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = "sine"; o.frequency.setValueAtTime(105, now + d);
-        o.frequency.exponentialRampToValueAtTime(36, now + d + 0.14);
-        g.gain.setValueAtTime(0.32, now + d);
-        g.gain.exponentialRampToValueAtTime(0.001, now + d + 0.15);
-        o.connect(g); g.connect(ctx.destination); o.start(now + d); o.stop(now + d + 0.16);
-      });
-    }
+  // 5つの発表駅（駅舎マーカー＋ゴール駅は金色！）
+  STATION_TS.forEach((t, idx) => {
+    const pt = trackCurve.getPoint(t);
+    const isGoal = idx === 2; // 3番目に発表する1位駅は黄金ゴール！
+    const isHell = idx === 3; // 4番目に発表する5位駅はキングボンビー赤駅！
+    const base = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.05, 1.15, 0.28, 20),
+      new THREE.MeshStandardMaterial({
+        color: isGoal ? 0xfacc15 : (isHell ? 0xdc2626 : 0xffffff),
+        metalness: isGoal ? 0.6 : 0.1, roughness: 0.3
+      })
+    );
+    base.position.set(pt.x, 0.30, pt.z);
+    scene.add(base);
 
-    function playDrumroll(duration = 1.1) {
-      const ctx = getAudio(); if (!ctx) return;
-      const now = ctx.currentTime;
-      const hits = Math.floor(duration / 0.055);
-      const noiseBuf = makeNoiseBuffer(ctx, 0.05);
-      for (let i = 0; i < hits; i++) {
-        const t = now + i * 0.055;
-        const src = ctx.createBufferSource();
-        src.buffer = noiseBuf;
-        const filt = ctx.createBiquadFilter();
-        filt.type = "bandpass"; filt.frequency.value = 1300 + (i / hits) * 900;
-        const g = ctx.createGain();
-        const vol = 0.07 + (i / hits) * 0.16;
-        g.gain.setValueAtTime(vol, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.048);
-        src.connect(filt); filt.connect(g); g.connect(ctx.destination);
-        src.start(t); src.stop(t + 0.05);
-      }
-    }
+    const roof = new THREE.Mesh(
+      new THREE.ConeGeometry(0.95, 0.85, 4),
+      new THREE.MeshLambertMaterial({ color: isGoal ? 0xf59e0b : (isHell ? 0x7f1d1d : 0xe11d48) })
+    );
+    roof.position.set(pt.x, 1.35, pt.z - 1.15);
+    roof.rotation.y = Math.PI / 4;
+    scene.add(roof);
+    const wall = new THREE.Mesh(
+      new THREE.BoxGeometry(1.1, 0.8, 0.9),
+      new THREE.MeshLambertMaterial({ color: 0xfffbeb })
+    );
+    wall.position.set(pt.x, 0.65, pt.z - 1.15);
+    scene.add(wall);
+  });
 
-    function playDoorBang() {
-      const ctx = getAudio(); if (!ctx) return;
-      const now = ctx.currentTime;
-      // Low sub boom
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = "sawtooth"; o.frequency.setValueAtTime(180, now);
-      o.frequency.exponentialRampToValueAtTime(38, now + 0.42);
-      g.gain.setValueAtTime(0.28, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-      o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now + 0.46);
-      // Crash cymbal
-      const src = ctx.createBufferSource(); src.buffer = makeNoiseBuffer(ctx, 0.9);
-      const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 3200;
-      const cg = ctx.createGain(); cg.gain.setValueAtTime(0.22, now); cg.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
-      src.connect(hp); hp.connect(cg); cg.connect(ctx.destination); src.start(now);
-    }
+  // 3D SL機関車（桃鉄の赤い蒸気機関車！）
+  trainGroup = new THREE.Group();
+  const body = new THREE.Mesh(
+    new THREE.BoxGeometry(1.05, 0.85, 2.0),
+    new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.35 })
+  );
+  body.position.y = 0.72;
+  trainGroup.add(body);
 
-    function playCrowdCheer(dur = 2.2) {
-      const ctx = getAudio(); if (!ctx) return;
-      const now = ctx.currentTime;
-      // Crowd roar swell
-      const roar = ctx.createBufferSource(); roar.buffer = makeNoiseBuffer(ctx, dur);
-      const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.setValueAtTime(650, now); bp.frequency.linearRampToValueAtTime(1250, now + 0.4); bp.Q.value = 1.4;
-      const rg = ctx.createGain();
-      rg.gain.setValueAtTime(0.01, now); rg.gain.linearRampToValueAtTime(0.22, now + 0.25); rg.gain.exponentialRampToValueAtTime(0.001, now + dur);
-      roar.connect(bp); bp.connect(rg); rg.connect(ctx.destination); roar.start(now);
-      // Rapid multi-person handclaps
-      const clapBuf = makeNoiseBuffer(ctx, 0.045);
-      for (let i = 0; i < 28; i++) {
-        const t = now + Math.random() * (dur - 0.35);
-        const c = ctx.createBufferSource(); c.buffer = clapBuf;
-        const cf = ctx.createBiquadFilter(); cf.type = "bandpass"; cf.frequency.value = 1500 + Math.random() * 1400; cf.Q.value = 2.2;
-        const cg = ctx.createGain(); cg.gain.setValueAtTime(0.11 + Math.random() * 0.08, t); cg.gain.exponentialRampToValueAtTime(0.001, t + 0.042);
-        c.connect(cf); cf.connect(cg); cg.connect(ctx.destination); c.start(t);
-      }
-    }
+  const boiler = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.46, 0.46, 1.35, 16),
+    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 })
+  );
+  boiler.rotation.x = Math.PI / 2;
+  boiler.position.set(0, 0.92, 0.55);
+  trainGroup.add(boiler);
 
-    function playAirhorn() {
-      const ctx = getAudio(); if (!ctx) return;
-      const now = ctx.currentTime;
-      [0, 0.18, 0.36].forEach((offset, idx) => {
-        const dur = idx === 2 ? 0.55 : 0.14;
-        [440, 554.37, 659.25].forEach(f => {
-          const o = ctx.createOscillator(), g = ctx.createGain();
-          o.type = "sawtooth";
-          o.frequency.setValueAtTime(f * 0.96, now + offset);
-          o.frequency.linearRampToValueAtTime(f, now + offset + 0.03);
-          g.gain.setValueAtTime(0.09, now + offset);
-          g.gain.exponentialRampToValueAtTime(0.001, now + offset + dur);
-          o.connect(g); g.connect(ctx.destination); o.start(now + offset); o.stop(now + offset + dur + 0.02);
-        });
-      });
-    }
+  const chimney = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.22, 0.16, 0.65, 12),
+    new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.5, roughness: 0.3 })
+  );
+  chimney.position.set(0, 1.48, 0.92);
+  trainGroup.add(chimney);
 
-    function playDedeenOut() {
-      const ctx = getAudio(); if (!ctx) return;
-      const now = ctx.currentTime;
-      // Classic Japanese TV variety "デデーン！" dramatic low brass chord
-      [0, 0.24].forEach((d, idx) => {
-        const dur = idx === 1 ? 0.85 : 0.2;
-        [110, 130.81, 164.81, 220].forEach(f => {
-          const o = ctx.createOscillator(), g = ctx.createGain();
-          o.type = "sawtooth"; o.frequency.setValueAtTime(f, now + d);
-          g.gain.setValueAtTime(0.11, now + d);
-          g.gain.exponentialRampToValueAtTime(0.001, now + d + dur);
-          o.connect(g); g.connect(ctx.destination); o.start(now + d); o.stop(now + d + dur + 0.02);
-        });
-      });
-    }
+  const cabin = new THREE.Mesh(
+    new THREE.BoxGeometry(1.12, 1.05, 0.85),
+    new THREE.MeshStandardMaterial({ color: 0xfef08a, roughness: 0.4 })
+  );
+  cabin.position.set(0, 1.18, -0.45);
+  trainGroup.add(cabin);
 
-    function playBuzzer() {
-      const ctx = getAudio(); if (!ctx) return;
-      const now = ctx.currentTime;
-      [0, 0.22].forEach(d => {
-        const o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = "square"; o.frequency.setValueAtTime(145, now + d);
-        g.gain.setValueAtTime(0.16, now + d); g.gain.exponentialRampToValueAtTime(0.001, now + d + 0.18);
-        o.connect(g); g.connect(ctx.destination); o.start(now + d); o.stop(now + d + 0.19);
-      });
-    }
+  // 車輪4つ
+  [[-0.56, -0.55], [0.56, -0.55], [-0.56, 0.65], [0.56, 0.65]].forEach(([wx, wz]) => {
+    const wheel = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.32, 0.32, 0.14, 14),
+      new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.6 })
+    );
+    wheel.rotation.z = Math.PI / 2;
+    wheel.position.set(wx, 0.34, wz);
+    trainGroup.add(wheel);
+  });
 
-    function playCrowdGasp() {
-      const ctx = getAudio(); if (!ctx) return;
-      const now = ctx.currentTime;
-      // "えええ〜っ！？" descending chorus swell
-      [260, 310, 390].forEach(f => {
-        const o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = "triangle"; o.frequency.setValueAtTime(f, now);
-        o.frequency.linearRampToValueAtTime(f * 0.72, now + 0.75);
-        g.gain.setValueAtTime(0.01, now); g.gain.linearRampToValueAtTime(0.09, now + 0.12);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
-        o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now + 0.82);
-      });
-    }
+  // 煙パーティクル
+  for (let i = 0; i < 6; i++) {
+    const puff = new THREE.Mesh(
+      new THREE.SphereGeometry(0.22 + i * 0.05, 8, 8),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75 })
+    );
+    puff.userData = { phase: i / 6 };
+    trainGroup.add(puff);
+    trainSmoke.push(puff);
+  }
+  scene.add(trainGroup);
 
-    function playFanfare() {
-      const ctx = getAudio(); if (!ctx) return;
-      const now = ctx.currentTime;
-      [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5].forEach((f, i) => {
-        const t = [0, 0.1, 0.2, 0.32, 0.46, 0.58][i];
-        const o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = "square"; o.frequency.setValueAtTime(f, now + t);
-        g.gain.setValueAtTime(0.11, now + t);
-        g.gain.exponentialRampToValueAtTime(0.001, now + t + (i === 5 ? 0.65 : 0.14));
-        o.connect(g); g.connect(ctx.destination); o.start(now + t); o.stop(now + t + (i === 5 ? 0.68 : 0.16));
-      });
-    }
+  // 3D 巨大サイコロ（6面テクスチャ付き）
+  const diceMats = [1, 6, 2, 5, 3, 4].map(n => new THREE.MeshStandardMaterial({ map: makeDiceTexture(n), roughness: 0.3 }));
+  diceMesh = new THREE.Mesh(new THREE.BoxGeometry(2.1, 2.1, 2.1), diceMats);
+  diceMesh.visible = false;
+  scene.add(diceMesh);
 
-    function playSiren() {
-      const ctx = getAudio(); if (!ctx) return;
-      const now = ctx.currentTime;
-      [0, 0.26, 0.52].forEach(d => {
-        const o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = "sawtooth";
-        o.frequency.setValueAtTime(380, now + d);
-        o.frequency.linearRampToValueAtTime(110, now + d + 0.23);
-        g.gain.setValueAtTime(0.14, now + d);
-        g.gain.exponentialRampToValueAtTime(0.001, now + d + 0.25);
-        o.connect(g); g.connect(ctx.destination); o.start(now + d); o.stop(now + d + 0.26);
-      });
-    }
+  // 3D キングボンビー（紫の魔神＋赤い目＋金色の角＋禍々しい炎オーラ！）
+  bonbyGroup = new THREE.Group();
+  const bBody = new THREE.Mesh(
+    new THREE.SphereGeometry(1.15, 16, 16),
+    new THREE.MeshStandardMaterial({ color: 0x7e22ce, emissive: 0x4c1d95, roughness: 0.3 })
+  );
+  bonbyGroup.add(bBody);
+  [-0.4, 0.4].forEach(ex => {
+    const eye = new THREE.Mesh(
+      new THREE.SphereGeometry(0.22, 10, 10),
+      new THREE.MeshBasicMaterial({ color: 0xff1e1e })
+    );
+    eye.position.set(ex, 0.32, 0.95);
+    bonbyGroup.add(eye);
+  });
+  [-0.65, 0.65].forEach(hx => {
+    const horn = new THREE.Mesh(
+      new THREE.ConeGeometry(0.25, 1.1, 8),
+      new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.5 })
+    );
+    horn.position.set(hx, 1.15, 0.1);
+    horn.rotation.z = hx < 0 ? 0.45 : -0.45;
+    bonbyGroup.add(horn);
+  });
+  const bRing = new THREE.Mesh(
+    new THREE.TorusGeometry(1.65, 0.12, 8, 24),
+    new THREE.MeshBasicMaterial({ color: 0xef4444 })
+  );
+  bRing.rotation.x = Math.PI / 2;
+  bonbyGroup.add(bRing);
+  bonbyGroup.visible = false;
+  scene.add(bonbyGroup);
 
-    function flashScreen(color) {
-      const el = document.getElementById("screen-flash");
-      el.style.background = color; el.style.opacity = "0.82";
-      setTimeout(() => { el.style.opacity = "0"; }, 110);
-    }
-    function slamGiantStamp(text, color, bg) {
-      const el = document.getElementById("giant-stamp");
-      el.textContent = text;
-      el.style.color = color;
-      el.style.background = bg;
-      el.classList.remove("slam-go");
-      void el.offsetWidth;
-      el.classList.add("slam-go");
-    }
+  // 3D 黄金の王冠（1位用！）
+  crownGroup = new THREE.Group();
+  const cBand = new THREE.Mesh(
+    new THREE.TorusGeometry(0.85, 0.18, 10, 20),
+    new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.8, roughness: 0.2, emissive: 0x854d0e })
+  );
+  cBand.rotation.x = Math.PI / 2;
+  crownGroup.add(cBand);
+  for (let i = 0; i < 5; i++) {
+    const ang = (i / 5) * Math.PI * 2;
+    const spike = new THREE.Mesh(
+      new THREE.ConeGeometry(0.22, 0.75, 6),
+      new THREE.MeshStandardMaterial({ color: 0xfde047, metalness: 0.85, roughness: 0.15 })
+    );
+    spike.position.set(Math.cos(ang)*0.78, 0.42, Math.sin(ang)*0.78);
+    crownGroup.add(spike);
+  }
+  crownGroup.visible = false;
+  scene.add(crownGroup);
 
-    // Danmaku Engine
-    function launchDanmaku(text, color = "#ffffff") {
-      const layer = document.getElementById("danmaku-layer");
+  updateTrainTransform(trainProgress, 0);
+  window.addEventListener("resize", () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+  animateThree();
+}
+
+function updateTrainTransform(t, dt) {
+  const clamped = Math.max(0.01, Math.min(0.99, t));
+  const pos = trackCurve.getPoint(clamped);
+  const next = trackCurve.getPoint(Math.min(0.999, clamped + 0.01));
+  trainGroup.position.copy(pos);
+  trainGroup.lookAt(next.x, pos.y, next.z);
+  // 走る振動
+  const speed = Math.abs(targetProgress - trainProgress);
+  if (speed > 0.002) {
+    trainGroup.position.y += Math.abs(Math.sin(performance.now() * 0.025)) * 0.16;
+  }
+  // 煙アニメ
+  trainSmoke.forEach(p => {
+    p.userData.phase = (p.userData.phase + dt * 1.1) % 1;
+    const ph = p.userData.phase;
+    p.position.set(0, 1.8 + ph * 2.2, 0.92 - ph * 1.5);
+    p.scale.setScalar(0.6 + ph * 1.4);
+    p.material.opacity = (1 - ph) * 0.75;
+  });
+}
+
+function animateThree() {
+  requestAnimationFrame(animateThree);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const elapsed = clock.elapsedTime;
+
+  // SLを目的地駅へスムーズ移動
+  if (Math.abs(targetProgress - trainProgress) > 0.001) {
+    trainProgress += (targetProgress - trainProgress) * Math.min(1, dt * 2.6);
+  }
+  updateTrainTransform(trainProgress, dt);
+
+  // 空の色をスムーズ切替（通常：快晴／キングボンビー：赤い嵐／1位：黄金夕焼け）
+  scene.background.lerp(skyColorTarget, dt * 2.5);
+  scene.fog.color.copy(scene.background);
+
+  // 3D サイコロ回転演出
+  if (diceSpinning) {
+    diceTimer += dt;
+    diceMesh.visible = true;
+    diceMesh.position.set(
+      trainGroup.position.x,
+      trainGroup.position.y + 3.4 + Math.abs(Math.sin(diceTimer * 7)) * 1.8,
+      trainGroup.position.z
+    );
+    diceMesh.rotation.x += dt * 11;
+    diceMesh.rotation.y += dt * 14;
+    diceMesh.rotation.z += dt * 8;
+  } else {
+    diceMesh.visible = false;
+  }
+
+  // 3D キングボンビー降臨＆憑依アニメ
+  if (bonbyActive) {
+    bonbyGroup.visible = true;
+    bonbyDropY += (2.85 - bonbyDropY) * Math.min(1, dt * 3.8);
+    bonbyGroup.position.set(
+      trainGroup.position.x,
+      trainGroup.position.y + bonbyDropY + Math.sin(elapsed * 5) * 0.28,
+      trainGroup.position.z
+    );
+    bonbyGroup.rotation.y += dt * 2.2;
+  } else {
+    bonbyGroup.visible = false;
+  }
+
+  // 3D 王冠回転（1位）
+  if (crownActive) {
+    crownGroup.visible = true;
+    crownGroup.position.set(
+      trainGroup.position.x,
+      trainGroup.position.y + 2.7 + Math.sin(elapsed * 4) * 0.2,
+      trainGroup.position.z
+    );
+    crownGroup.rotation.y += dt * 2.4;
+  } else {
+    crownGroup.visible = false;
+  }
+
+  // カメラが3D SLを追尾！
+  camTargetPos.set(
+    trainGroup.position.x + Math.sin(elapsed * 0.35) * 3.2,
+    trainGroup.position.y + 6.8,
+    trainGroup.position.z + 10.5
+  );
+  camLookAtTarget.set(trainGroup.position.x, trainGroup.position.y + 1.0, trainGroup.position.z);
+  camera.position.lerp(camTargetPos, dt * 2.4);
+  camera.lookAt(camLookAtTarget);
+
+  renderer.render(scene, camera);
+}
+
+// ============================================================================
+// 4. 演出ユーティリティ（自動弾幕・フラッシュ・紙吹雪）
+// ============================================================================
+function spawnDanmakuBatch(lines, color = "#ffffff") {
+  const layer = document.getElementById("danmaku-layer");
+  lines.forEach((txt, idx) => {
+    setTimeout(() => {
       const el = document.createElement("div");
-      el.className = "danmaku";
-      el.textContent = text;
-      const top = 12 + Math.random() * 72;
-      const dur = 4.0 + Math.random() * 2.2;
-      el.style.cssText = `top:${top}vh;color:${color};animation-duration:${dur}s;`;
+      el.className = "danmaku-item";
+      el.textContent = txt;
+      el.style.top = `${11 + ((idx * 13 + Math.random() * 8) % 58)}%`;
+      el.style.fontSize = `${16 + Math.floor(Math.random() * 10)}px`;
+      el.style.color = idx % 3 === 0 ? "#fde047" : (idx % 3 === 1 ? color : "#ffffff");
+      el.style.animationDuration = `${4.2 + Math.random() * 2.2}s`;
       layer.appendChild(el);
-      setTimeout(() => el.remove(), dur * 1000 + 200);
+      setTimeout(() => el.remove(), 7000);
+    }, idx * 360);
+  });
+}
+
+function triggerFlash(color = "#ffffff") {
+  const ov = document.getElementById("flash-overlay");
+  ov.style.background = color;
+  ov.style.opacity = "0.85";
+  setTimeout(() => { ov.style.opacity = "0"; }, 140);
+}
+
+function triggerShake() {
+  const shell = document.getElementById("app-shell");
+  shell.classList.remove("shake-hard");
+  void shell.offsetWidth;
+  shell.classList.add("shake-hard");
+}
+
+function fireConfetti(isKing) {
+  if (typeof confetti !== "function") return;
+  confetti({
+    particleCount: isKing ? 130 : 55,
+    spread: isKing ? 95 : 65,
+    origin: { y: 0.6 },
+    colors: isKing ? ["#facc15", "#f59e0b", "#fff", "#fb7185"] : ["#38bdf8", "#facc15", "#4ade80"]
+  });
+}
+
+// ============================================================================
+// 5. メイン発表シーケンス（2位→3位→1位→5位→4位・自動進行＆偽物粉砕）
+// ============================================================================
+let currentStep = -1;
+let isAnimating = false;
+let autoPlay = true;
+let autoTimer = null;
+
+function clearAutoTimer() {
+  if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+}
+
+function updateStepPills(activeIdx) {
+  document.querySelectorAll(".step-pill").forEach((el, i) => {
+    if (i < activeIdx) {
+      el.className = "step-pill px-2.5 py-0.5 rounded-full text-[11px] font-black bg-emerald-500 border border-white text-white shadow";
+    } else if (i === activeIdx) {
+      el.className = "step-pill px-2.5 py-0.5 rounded-full text-[11px] font-black bg-yellow-400 border-2 border-white text-red-950 shadow scale-110";
+    } else {
+      el.className = "step-pill px-2.5 py-0.5 rounded-full text-[11px] font-black bg-black/60 border border-white/40 text-white/75";
     }
-    function launchBarrage(lines, isTop, isLow) {
-      const cols = isTop ? ["#fde047", "#ffffff", "#38bdf8"] : isLow ? ["#fb7185", "#fde047", "#ffffff"] : ["#ffffff", "#38bdf8", "#f472b6"];
-      lines.forEach((line, idx) => setTimeout(() => launchDanmaku(line, cols[idx % cols.length]), idx * 290));
-    }
+  });
+}
 
-    // Flap Board
-    function renderFlapBoard(flipRank = null, tempName = "---", tempScore = "--", tenseHold = false) {
-      const board = document.getElementById("flap-board");
-      document.getElementById("tab-awards-btn").textContent = `🏆 珍プレー＆カルテ (${opened.length}/5)`;
-      board.innerHTML = "";
-      for (let r = 1; r <= 5; r++) {
-        const c = byRank(r);
-        const isOpen = opened.includes(r);
-        const isFlip = flipRank === r;
-        const row = document.createElement("div");
-        row.className = "flap-row" + (isFlip ? (tenseHold ? " tense-hold" : " flipping") : "") + (isOpen ? ` clickable ${r===1?"open-r1":r>=4?"open-low":"open-mid"}` : "");
-        const nameTxt = isOpen ? c.name : isFlip ? tempName : (r === 1 ? "👑 特待生枠" : r === 5 ? "💀 最下位枠" : "— — — —");
-        const scoreTxt = isOpen ? `${c.total}点` : isFlip ? `${tempScore}点` : "??";
-        row.innerHTML = `
-          <div class="flap-cell" style="font-size:15px;color:${r===1?"#fde047":r===5?"#fb7185":"#38bdf8"};">${r}位</div>
-          <div class="flap-cell" style="justify-content:flex-start;padding-left:10px;font-size:13px;">${nameTxt}</div>
-          <div class="flap-cell" style="font-family:monospace;font-size:15px;">${scoreTxt}</div>
-        `;
-        if (isOpen) row.addEventListener("click", () => openModal(c));
-        board.appendChild(row);
-      }
+async function runRevealStep(stepIdx) {
+  if (isAnimating) return;
+  clearAutoTimer();
+  isAnimating = true;
+  currentStep = stepIdx;
+  updateStepPills(stepIdx);
 
-      const waiting = NEUTRAL_NAMES.filter(nm => !opened.includes(STUDENTS.find(x => x.name === nm).rank));
-      document.getElementById("waiting-lbl").textContent = `ミラーゲート裏で待機中（残り ${waiting.length} 名）`;
-      document.getElementById("waiting-pills").innerHTML = waiting.length
-        ? waiting.map(nm => `<span style="background:#27272a;border:1px solid #52525b;border-radius:6px;padding:3px 8px;font-size:11px;font-weight:700;">${nm}</span>`).join("")
-        : `<span style="font-size:12px;font-weight:900;color:#34d399;">全員入場完了！！分析＆罰ゲームへ！</span>`;
-    }
+  const st = STUDENTS[REVEAL_ORDER[stepIdx]];
+  document.getElementById("intro-card").classList.add("hidden");
+  document.getElementById("reveal-card").classList.add("hidden");
+  document.getElementById("finale-card").classList.add("hidden");
 
-    function updateNextButton() {
-      const btn = document.getElementById("btn-next");
-      if (step >= ORDER.length) {
-        btn.textContent = "✔ 全員発表済み"; btn.className = "btn btn-dark"; btn.disabled = true; return;
-      }
-      const nr = ORDER[step];
-      btn.disabled = animating;
-      if (nr === 1) { btn.textContent = "👑 第1位をパタパタ発表！！"; btn.className = "btn btn-gold"; }
-      else if (nr === 5) { btn.textContent = "🚨 最下位・第5位を緊急発表！！"; btn.className = "btn btn-rose"; }
-      else { btn.textContent = `📣 第${nr}位をパタパタ発表！`; btn.className = "btn btn-gold"; }
-    }
+  // 3D 初期化：SL移動＋サイコロ回転
+  bonbyActive = false;
+  crownActive = false;
+  skyColorTarget.setHex(0x38bdf8);
+  targetProgress = STATION_TS[stepIdx];
+  diceSpinning = true;
+  diceTimer = 0;
 
-    function renderSpotlight(c) {
-      const isTop = c.rank === 1, isLow = c.rank >= 4;
-      const st = document.getElementById("gate-stage");
-      st.className = `gate-stage ${isTop ? "win" : isLow ? "lose" : ""}`;
-      const stampStyle = isTop ? "background:#fde047;color:#1c0a00;" : isLow ? "background:#e11d48;color:#fff;" : "background:#38bdf8;color:#082f49;";
-      const bars = c.q.map((v, i) => `
-        <div style="margin-bottom:7px;font-size:12px;">
-          <div style="display:flex;justify-content:space-between;font-weight:800;">
-            <span style="color:#e2e8f0;">${Q_NAMES[i]}</span>
-            <span style="font-family:monospace;color:${v===0?"#fb7185":"#fde047"};">${v} / ${Q_MAX[i]}点（${Math.round(v/Q_MAX[i]*100)}%）</span>
-          </div>
-          <div class="bar-track"><div class="bar-fill" style="width:${Math.round(v/Q_MAX[i]*100)}%;background:${v===0?"#e11d48":COLORS[i]};"></div></div>
-        </div>
-      `).join("");
+  const dramaBox = document.getElementById("drama-box");
+  const dramaStatus = document.getElementById("drama-status");
+  const fakeWrap = document.getElementById("fake-sign-wrap");
+  const fakeWhole = document.getElementById("fake-whole");
+  const shardL = document.getElementById("fake-shard-l");
+  const shardR = document.getElementById("fake-shard-r");
 
-      document.getElementById("stage-inner").innerHTML = `
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:start;gap:12px;">
-          <div>
-            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px;">
-              <span class="stamp" style="${stampStyle}">${isTop?"👑 今週の第1位！":isLow?"💀 赤点ドボン！":"★ 今週の第"+c.rank+"位"}（${c.badge}）</span>
-              <span style="font-size:12px;font-weight:900;color:#fde047;">${c.award}</span>
-            </div>
-            <h2 style="font-size:34px;font-weight:900;letter-spacing:0.02em;">${c.name}</h2>
-            <div style="font-size:12.5px;font-weight:800;color:#fef08a;margin-top:4px;">▶ ${c.highlight}</div>
-          </div>
-          <div style="background:#090d1c;border:2px solid ${isTop?"#fde047":isLow?"#f43f5e":"#38bdf8"};border-radius:14px;padding:10px 18px;text-align:right;">
-            <div style="font-size:10px;color:#94a3b8;font-weight:900;">獲得スコア</div>
-            <div style="font-size:44px;font-weight:900;font-family:monospace;line-height:1;" class="${isTop?"gold":isLow?"rose":"sky"}">${c.total}<span style="font-size:14px;color:#94a3b8;">/100</span></div>
-          </div>
-        </div>
+  dramaBox.classList.remove("hidden");
+  fakeWrap.classList.add("hidden");
+  dramaStatus.textContent = `🚂 第${st.rank}位の駅へ出発進行!! 🎲サイコロ回転中!!`;
+  playTrainChug();
+  spawnDanmakuBatch([`第${st.rank}位くるぞおおお!!`, "サイコロ回れええ!!", "誰だ誰だ！？"], "#fde047");
 
-        <div class="kpi-strip">
-          <div class="kpi"><div style="font-size:10px;color:#94a3b8;font-weight:800;">平均との差</div><div style="font-size:18px;font-weight:900;font-family:monospace;" class="${c.diff>=0?"emerald":"rose"}">${c.diff>=0?"+":""}${c.diff}点</div></div>
-          <div class="kpi"><div style="font-size:10px;color:#94a3b8;font-weight:800;">得点率</div><div style="font-size:18px;font-weight:900;font-family:monospace;" class="gold">${c.total}%</div></div>
-          <div class="kpi"><div style="font-size:10px;color:#94a3b8;font-weight:800;">失点</div><div style="font-size:18px;font-weight:900;font-family:monospace;" class="rose">-${100-c.total}点</div></div>
-          <div class="kpi"><div style="font-size:10px;color:#94a3b8;font-weight:800;">0点大問</div><div style="font-size:18px;font-weight:900;font-family:monospace;" class="${c.q.filter(v=>v===0).length?"rose":"emerald"}">${c.q.filter(v=>v===0).length}問</div></div>
-        </div>
+  await wait(1350);
+  playDiceRoll();
+  dramaStatus.textContent = `🥁 ドラムロール!! 第${st.rank}位は……`;
+  await wait(850);
 
-        <div style="background:rgba(9,13,28,0.72);border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:12px 14px;margin-bottom:12px;">${bars}</div>
+  // フェイク看板ドン!!
+  diceSpinning = false;
+  fakeWrap.classList.remove("hidden");
+  fakeWhole.classList.remove("hidden");
+  shardL.classList.add("hidden");
+  shardR.classList.add("hidden");
+  shardL.classList.remove("shard-l");
+  shardR.classList.remove("shard-r");
 
-        <div class="roast-box ${isTop?"win":isLow?"lose":""}">
-          <div style="font-size:12px;font-weight:900;margin-bottom:4px;">${isTop ? "👑 司会コンビの全力・神格化トーク" : "🔥 司会コンビの愛ある辛口ツッコミ＆罵倒"}</div>
-          ${c.comment}
-        </div>
-        <div class="rx-box"><strong>🩺 ${c.rx}</strong></div>
+  const fakeRankText = `第 ${st.rank} 位`;
+  const fakeNameText = `${st.fakeName}!!`;
+  document.getElementById("fake-rank-txt").textContent = fakeRankText;
+  document.getElementById("fake-name-txt").textContent = fakeNameText;
+  document.querySelectorAll(".fake-shard-rank").forEach(e => e.textContent = fakeRankText);
+  document.querySelectorAll(".fake-shard-name").forEach(e => e.textContent = fakeNameText);
+  dramaStatus.textContent = `⚡ 速報!! 第${st.rank}位は ${st.fakeName}…!?`;
+  playFanfareNormal();
 
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;">
-          <button type="button" id="btn-replay-fx" class="btn btn-dark">🎬 もう一回この人の演出＆弾幕を再生</button>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button type="button" id="btn-open-karte" class="btn btn-dark">🔍 全小問○×カルテ</button>
-            ${isLow ? `<button type="button" id="btn-go-pun" class="btn btn-rose">💀 罰ゲームルーレットへ連行 ▸</button>` : ""}
-          </div>
-        </div>
-      `;
-      document.getElementById("btn-open-karte").addEventListener("click", () => openModal(c));
-      document.getElementById("btn-replay-fx").addEventListener("click", () => playRevealSequence(c.rank, true));
-      const gp = document.getElementById("btn-go-pun");
-      if (gp) gp.addEventListener("click", () => { document.getElementById("punish-target").value = c.name; switchTab("punishment"); });
-    }
+  await wait(1150);
 
-    // =========================================================================
-    // 4-STAGE SUSPENSE ("溜め") + MIRROR GATE + GIANT STAMP + DANMAKU SEQUENCE!
-    // =========================================================================
-    async function playRevealSequence(targetRank, isReplay = false) {
-      if (animating) return;
-      animating = true;
-      updateNextButton();
+  // 偽物看板バリーン!! 粉砕!!
+  dramaStatus.textContent = "💥 ウソだよーーん!! 看板ブチ破り!! 💥";
+  fakeWhole.classList.add("hidden");
+  shardL.classList.remove("hidden");
+  shardR.classList.remove("hidden");
+  shardL.classList.add("shard-l");
+  shardR.classList.add("shard-r");
+  playShatterBoom();
+  triggerFlash(st.rank === 5 ? "#ef4444" : "#ffffff");
+  triggerShake();
 
-      const target = byRank(targetRank);
-      const waiting = NEUTRAL_NAMES.filter(nm => !opened.includes(STUDENTS.find(x => x.name === nm).rank));
-      const pool = waiting.length ? waiting : NEUTRAL_NAMES;
-      const st = document.getElementById("gate-stage");
-      const susp = document.getElementById("door-suspense");
-      const dim = document.getElementById("suspense-dim");
+  await wait(680);
+  dramaBox.classList.add("hidden");
 
-      // STAGE 1: Dim studio + Slam Mirror Doors Shut + Show Mystery Clue!
-      dim.classList.add("on");
-      st.className = "gate-stage doors-closed";
-      document.getElementById("mc-line").textContent = target.mcIntro;
-      susp.classList.remove("hidden");
-      susp.innerHTML = `<div class="suspense-clue">${target.clue}</div><div class="gokuri" style="font-size:18px;color:#fde047;">ミラーゲート待機中……</div>`;
-      playHeartbeat();
-      speakMC(target.mcIntro.replace(/[「」🚨]/g, ""), 1.22, 1.15);
-      playDrumroll(1.1);
-      await wait(1200);
+  // 本物発表＆3D特別演出!!
+  if (st.rank === 1) {
+    skyColorTarget.setHex(0xf59e0b);
+    crownActive = true;
+    playFanfareKing();
+    fireConfetti(true);
+    setTimeout(() => fireConfetti(true), 450);
+  } else if (st.rank === 5) {
+    skyColorTarget.setHex(0x450a0a);
+    bonbyActive = true;
+    bonbyDropY = 14;
+    playBonbyDoom();
+    triggerFlash("#dc2626");
+    triggerShake();
+  } else if (st.rank === 4) {
+    skyColorTarget.setHex(0x7c2d12);
+    bonbyActive = true;
+    bonbyDropY = 10;
+    playBonbyDoom();
+  } else {
+    skyColorTarget.setHex(0x0ea5e9);
+    playFanfareNormal();
+    fireConfetti(false);
+  }
 
-      // STAGE 2: パタパタ Flap Spin (Fast -> Decelerate!)
-      const intervals = [80, 80, 85, 90, 95, 110, 130, 160, 210, 270];
-      for (let i = 0; i < intervals.length; i++) {
-        playFlap(500 + (i % 4) * 95);
-        renderFlapBoard(targetRank, pool[i % pool.length], Math.floor(22 + Math.random() * 48), false);
-        if (i === 5) {
-          susp.innerHTML = `<div class="suspense-clue">${target.clue}</div><div class="gokuri">パタパタ減速中……！！</div>`;
-        }
-        await wait(intervals[i]);
-      }
+  spawnDanmakuBatch(st.danmaku, st.rank === 5 ? "#fca5a5" : "#fde047");
+  renderRevealCard(st, stepIdx);
+  isAnimating = false;
 
-      // STAGE 2.5: 0.65s SILENT "ゴクリ……" TENSION HOLD + STAGE TREMBLE!
-      st.classList.add("tremble");
-      renderFlapBoard(targetRank, "？？？？？", "??", true);
-      susp.innerHTML = `<div class="suspense-clue">${target.clue}</div><div class="gokuri">……ゴクリ。第${targetRank}位は……！！</div>`;
-      playHeartbeat();
-      await wait(720);
-
-      // STAGE 3: BOOM!! OPEN MIRROR DOORS + FLASH + GIANT STAMP + CONFETTI/SIREN + DANMAKU!
-      dim.classList.remove("on");
-      susp.classList.add("hidden");
-      if (!isReplay) {
-        if (!opened.includes(targetRank)) opened.push(targetRank);
-        step += 1;
-        chartRank = targetRank;
-      }
-
-      renderFlapBoard(null);
-      renderSpotlight(target);
-      playDoorBang();
-      slamGiantStamp(target.stampText, target.stampColor, target.stampBg);
-
-      const isTop = targetRank === 1, isLow = targetRank === 5;
-      flashScreen(isTop ? "rgba(253,224,71,0.8)" : isLow ? "rgba(225,29,72,0.75)" : "rgba(56,189,248,0.55)");
-      launchBarrage(target.danmaku, isTop, isLow);
-
-      if (isTop) {
-        playFanfare();
-        playCrowdCheer(3.0);
-        setTimeout(() => playAirhorn(), 550);
-        speakMC(`第1位！${target.name}、${target.total}点！！圧倒的王者降臨！！`, 1.15, 1.22);
-        if (typeof confetti === "function") {
-          confetti({ particleCount: 130, spread: 90, origin: { y: 0.6 }, colors: ["#fde047", "#38bdf8", "#f43f5e", "#ffffff"] });
-          setTimeout(() => confetti({ particleCount: 80, angle: 60, spread: 65, origin: { x: 0 } }), 250);
-          setTimeout(() => confetti({ particleCount: 80, angle: 120, spread: 65, origin: { x: 1 } }), 470);
-        }
-      } else if (isLow) {
-        playDedeenOut();
-        setTimeout(() => playSiren(), 300);
-        setTimeout(() => playCrowdGasp(), 520);
-        speakMC(`最下位確定！${target.name}、${target.total}点！映す価値なし！罰ゲーム決定！`, 1.18, 0.92);
-      } else if (targetRank === 4) {
-        playBuzzer();
-        setTimeout(() => playCrowdGasp(), 320);
-        speakMC(`第4位！${target.name}、${target.total}点！ギリギリ最下位回避！`, 1.18, 1.02);
+  if (autoPlay) {
+    const delayMs = st.rank === 1 || st.rank === 5 ? 6500 : 5200;
+    autoTimer = setTimeout(() => {
+      if (stepIdx < REVEAL_ORDER.length - 1) {
+        runRevealStep(stepIdx + 1);
       } else {
-        playCrowdCheer(1.8);
-        setTimeout(() => playAirhorn(), 280);
-        speakMC(`第${targetRank}位！${target.name}、${target.total}点！`, 1.18, 1.12);
-        if (targetRank === 2 && typeof confetti === "function") {
-          confetti({ particleCount: 45, spread: 60, origin: { y: 0.65 }, colors: ["#38bdf8", "#e2e8f0", "#ffffff"] });
-        }
+        showFinale();
       }
+    }, delayMs);
+  }
+}
 
-      animating = false;
-      updateNextButton();
-    }
+function renderRevealCard(st, stepIdx) {
+  const card = document.getElementById("reveal-card");
+  card.classList.remove("hidden", "bonby-aura");
+  if (st.rank === 5) {
+    card.className = "pointer-events-auto w-full max-w-md rounded-3xl p-4 mb-2 pop-reveal bonby-aura bg-gradient-to-b from-red-950 via-purple-950 to-slate-950 border-4 border-red-500 text-white shadow-2xl";
+  } else if (st.rank === 1) {
+    card.className = "pointer-events-auto w-full max-w-md rounded-3xl p-4 mb-2 pop-reveal bg-gradient-to-b from-yellow-100 via-amber-200 to-yellow-300 border-4 border-amber-600 text-amber-950 shadow-2xl";
+  } else {
+    card.className = "pointer-events-auto w-full max-w-md momo-panel rounded-3xl p-4 mb-2 pop-reveal";
+  }
 
-    // Charts Tab
-    function renderChartsTab() {
-      const lk = document.getElementById("charts-locked"), bd = document.getElementById("charts-body");
-      if (opened.length === 0) { lk.classList.remove("hidden"); bd.classList.add("hidden"); return; }
-      lk.classList.add("hidden"); bd.classList.remove("hidden");
+  const badge = document.getElementById("rc-rank-badge");
+  badge.textContent = st.rank === 1 ? "👑 第1位（大富豪）" : (st.rank === 5 ? "😈 第5位（最下位）" : `第 ${st.rank} 位`);
+  badge.style.background = st.color;
+  badge.style.color = st.rank === 1 ? "#3b1200" : "#ffffff";
 
-      const list = STUDENTS.filter(c => opened.includes(c.rank));
-      const sel = list.find(c => c.rank === chartRank) || list[0];
-      chartRank = sel.rank;
+  document.getElementById("rc-station").textContent = st.station;
+  document.getElementById("rc-title").textContent = st.title;
+  document.getElementById("rc-title").style.color = st.rank === 5 ? "#fca5a5" : "#be123c";
+  document.getElementById("rc-name").textContent = st.name;
+  document.getElementById("rc-score").textContent = st.total;
+  document.getElementById("rc-score").style.color = st.rank === 5 ? "#f87171" : "#dc2626";
 
-      const pills = document.getElementById("chart-pills");
-      pills.innerHTML = list.map(c => `<button type="button" class="btn ${c.rank===sel.rank?"btn-gold":"btn-dark"}" data-cr="${c.rank}" style="padding:4px 10px;font-size:11px;">#${c.rank} ${c.name.replace(/（.*）/, "")}</button>`).join("");
-      pills.querySelectorAll("[data-cr]").forEach(b => b.addEventListener("click", () => { chartRank = Number(b.dataset.cr); renderChartsTab(); }));
+  const maxes = [30, 30, 20, 20];
+  document.getElementById("rc-qbars").innerHTML = st.q.map((val, i) => `
+    <div class="rounded-xl p-1.5 ${st.rank === 5 ? 'bg-white/10' : 'bg-black/10'}">
+      <div class="text-[10px] font-black opacity-75">第${i+1}問</div>
+      <div class="text-sm font-black ${val === 0 ? 'text-red-500' : ''}">${val}<span class="text-[10px] opacity-70">/${maxes[i]}</span></div>
+    </div>
+  `).join("");
 
-      document.getElementById("pie-sub").textContent = `${sel.name}（合計 ${sel.total}点 ／ 失点 ${100-sel.total}点 ／ 平均比 ${sel.diff>=0?"+":""}${sel.diff}点）`;
-      ["pie", "radar", "bar"].forEach(k => { if (chartInstances[k]) { chartInstances[k].destroy(); chartInstances[k] = null; } });
+  const cBox = document.getElementById("rc-comment");
+  cBox.textContent = st.comment;
+  cBox.className = st.rank === 5
+    ? "rounded-xl p-2.5 text-xs sm:text-sm font-black leading-snug mb-3 bg-red-900/70 border border-red-400 text-red-100"
+    : "rounded-xl p-2.5 text-xs sm:text-sm font-black leading-snug mb-3 bg-white/80 border border-amber-400 text-amber-950";
 
-      if (typeof Chart === "function") {
-        chartInstances.pie = new Chart(document.getElementById("chart-pie"), {
-          type: "doughnut",
-          data: { labels: ["第1問", "第2問", "第3問", "第4問", "失点"], datasets: [{ data: [...sel.q, 100 - sel.total], backgroundColor: COLORS, borderColor: "#1a0d22", borderWidth: 2 }] },
-          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom", labels: { color: "#e2e8f0", font: { size: 11 } } } } }
-        });
-        const avgPct = [0,1,2,3].map(i => Math.round((list.reduce((a,b) => a + b.q[i], 0) / list.length / Q_MAX[i]) * 100));
-        const selPct = sel.q.map((v, i) => Math.round((v / Q_MAX[i]) * 100));
-        chartInstances.radar = new Chart(document.getElementById("chart-radar"), {
-          type: "radar",
-          data: {
-            labels: ["第1問(30)", "第2問(30)", "第3問(20)", "第4問(20)"],
-            datasets: [
-              { label: sel.name, data: selPct, borderColor: "#fde047", backgroundColor: "rgba(253,224,71,0.26)" },
-              { label: "発表済み平均(%)", data: avgPct, borderColor: "#38bdf8", backgroundColor: "rgba(56,189,248,0.18)" }
-            ]
-          },
-          options: {
-            responsive: true, maintainAspectRatio: false,
-            scales: { r: { min: 0, max: 100, ticks: { color: "#94a3b8", backdropColor: "transparent", stepSize: 25 }, grid: { color: "rgba(255,255,255,0.12)" }, pointLabels: { color: "#e2e8f0", font: { size: 11 } } } },
-            plugins: { legend: { position: "bottom", labels: { color: "#e2e8f0", font: { size: 11 } } } }
-          }
-        });
-        chartInstances.bar = new Chart(document.getElementById("chart-bar"), {
-          type: "bar",
-          data: {
-            labels: list.map(c => `#${c.rank} ${c.name.replace(/（.*）/, "")}`),
-            datasets: [0,1,2,3].map(i => ({ label: `第${i+1}問`, data: list.map(c => c.q[i]), backgroundColor: COLORS[i] }))
-          },
-          options: {
-            responsive: true, maintainAspectRatio: false,
-            scales: { x: { stacked: true, ticks: { color: "#e2e8f0" } }, y: { stacked: true, min: 0, max: 100, ticks: { color: "#cbd5e1" }, grid: { color: "rgba(255,255,255,0.08)" } } },
-            plugins: { legend: { position: "bottom", labels: { color: "#e2e8f0", font: { size: 11 } } } }
-          }
-        });
+  const btnNext = document.getElementById("btn-next");
+  if (stepIdx < REVEAL_ORDER.length - 1) {
+    const nextRank = STUDENTS[REVEAL_ORDER[stepIdx + 1]].rank;
+    btnNext.textContent = `🚂 次は 第${nextRank}位 の駅へ出発!!`;
+  } else {
+    btnNext.textContent = "🎉 最終決算＆グラフを見る!!";
+  }
+  updateAutoBtn();
+}
+
+function showFinale() {
+  clearAutoTimer();
+  document.getElementById("reveal-card").classList.add("hidden");
+  const f = document.getElementById("finale-card");
+  f.classList.remove("hidden");
+  bonbyActive = false;
+  crownActive = true;
+  skyColorTarget.setHex(0x38bdf8);
+
+  const list = document.getElementById("finale-ranking-list");
+  list.innerHTML = STUDENTS.map(s => `
+    <div class="flex items-center justify-between px-3 py-1.5 rounded-xl ${s.rank===1 ? 'bg-yellow-300/90 border-2 border-amber-600' : s.rank===5 ? 'bg-red-100 border-2 border-red-400' : 'bg-white/80 border border-amber-300'}">
+      <div class="font-black text-xs sm:text-sm">${s.rank===1?'👑':s.rank===5?'😈':s.rank+'位'} ${s.name}</div>
+      <div class="font-black text-base text-rose-700">${s.total}点</div>
+    </div>
+  `).join("");
+  fireConfetti(true);
+}
+
+function updateAutoBtn() {
+  const b = document.getElementById("btn-toggle-auto");
+  b.textContent = autoPlay ? "⏸ 自動ON" : "▶ 自動OFF";
+}
+
+function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// ============================================================================
+// 6. 決算グラフ（Chart.js 円グラフ＆大問別レーダーチャート＆詳細表）
+// ============================================================================
+let chartsBuilt = false;
+function buildCharts() {
+  if (chartsBuilt) return;
+  chartsBuilt = true;
+
+  const pieCtx = document.getElementById("pie-chart").getContext("2d");
+  new Chart(pieCtx, {
+    type: "pie",
+    data: {
+      labels: STUDENTS.map(s => `${s.rank}位 ${s.shortName} (${s.total}点)`),
+      datasets: [{
+        data: STUDENTS.map(s => s.total),
+        backgroundColor: STUDENTS.map(s => s.color),
+        borderColor: "#ffffff",
+        borderWidth: 3
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position: "bottom", labels: { font: { weight: "bold", size: 11 }, color: "#1f1308" } }
       }
-
-      const rows = [0,1,2,3].map(i => {
-        const vs = list.map(c => c.q[i]);
-        const avg = (vs.reduce((a,b) => a+b, 0) / vs.length).toFixed(1);
-        return `<tr><td><strong>第${i+1}問</strong>(${Q_MAX[i]})</td><td class="gold" style="font-family:monospace;">${avg}点 (${Math.round(avg/Q_MAX[i]*100)}%)</td><td class="emerald" style="font-family:monospace;">${Math.max(...vs)}</td><td class="rose" style="font-family:monospace;">${Math.min(...vs)}</td><td style="font-family:monospace;">${vs.filter(v=>v===0).length}名</td></tr>`;
-      }).join("");
-      const totAvg = (list.reduce((a,b) => a + b.total, 0) / list.length).toFixed(1);
-      document.getElementById("stats-tbl").innerHTML = `<thead><tr><th>大問</th><th>平均(得点率)</th><th>最高</th><th>最低</th><th>0点</th></tr></thead><tbody>${rows}<tr style="background:rgba(253,224,71,0.1);"><td><strong>総合</strong></td><td class="gold" style="font-family:monospace;">${totAvg}点</td><td class="emerald" style="font-family:monospace;">${Math.max(...list.map(c=>c.total))}</td><td class="rose" style="font-family:monospace;">${Math.min(...list.map(c=>c.total))}</td><td>-</td></tr></tbody>`;
     }
+  });
 
-    function renderAwardsTab() {
-      const panel = document.getElementById("panel-awards");
-      panel.innerHTML = `<div class="awards-grid">${STUDENTS.map(c => {
-        if (!opened.includes(c.rank)) return `<div class="card" style="text-align:center;color:#64748b;padding:30px;">🔒<div style="font-size:12px;font-weight:800;margin-top:6px;">第${c.rank}位の特別賞（未解放）</div></div>`;
-        const bcol = c.rank === 1 ? "#fde047" : c.rank >= 4 ? "#f43f5e" : "#38bdf8";
-        return `<div class="card" style="border:2px solid ${bcol};display:flex;flex-direction:column;gap:8px;"><div style="font-size:12px;font-weight:900;color:#fde047;">${c.award}</div><div style="font-size:18px;font-weight:900;">${c.name}（第${c.rank}位・${c.total}点）</div><p style="font-size:12px;color:#e2e8f0;line-height:1.55;">${c.awardDesc}</p><div class="rx-box" style="margin-top:0;padding:8px 10px;font-size:11.5px;">${c.rx}</div><button type="button" class="btn btn-dark" data-kopen="${c.rank}" style="margin-top:auto;">🔍 小問別○×カルテ</button></div>`;
-      }).join("")}</div>`;
-      panel.querySelectorAll("[data-kopen]").forEach(b => b.addEventListener("click", () => openModal(byRank(Number(b.dataset.kopen)))));
+  const radarCtx = document.getElementById("radar-chart").getContext("2d");
+  const maxes = [30, 30, 20, 20];
+  new Chart(radarCtx, {
+    type: "radar",
+    data: {
+      labels: ["第1問(数式・三角比)", "第2問(2次関数・データ)", "第3問(空間図形)", "第4問(確率)"],
+      datasets: STUDENTS.map(s => ({
+        label: s.shortName,
+        data: s.q.map((v, i) => Math.round((v / maxes[i]) * 100)),
+        borderColor: s.color,
+        backgroundColor: s.color + "28",
+        borderWidth: 2.5,
+        pointRadius: 3.5
+      }))
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: { r: { min: 0, max: 100, ticks: { stepSize: 25, font: { size: 10 } } } },
+      plugins: {
+        legend: { position: "bottom", labels: { font: { weight: "bold", size: 11 }, color: "#1f1308" } }
+      }
     }
+  });
 
-    function openModal(c) {
-      document.getElementById("modal-title").textContent = `第${c.rank}位：${c.name}（${c.total}点 / 平均比 ${c.diff>=0?"+":""}${c.diff}）`;
-      document.getElementById("modal-award").textContent = `${c.award} — ${c.highlight}`;
-      document.getElementById("modal-comment").textContent = c.comment;
-      document.getElementById("modal-rx").textContent = c.rx;
-      document.getElementById("modal-details").innerHTML = `<table class="tbl"><thead><tr><th>大問</th><th>設問</th><th>マーク</th><th>正答</th><th>判定</th></tr></thead><tbody>${c.details.map(d => `<tr><td>第${d.q}問</td><td>${d.l}</td><td style="font-family:monospace;color:${d.ok?"#34d399":"#fb7185"};">${d.g}</td><td style="font-family:monospace;color:#94a3b8;">${d.e}</td><td style="font-weight:900;color:${d.ok?"#34d399":"#f43f5e"};">${d.ok?"○ +"+d.p:"× 0"}</td></tr>`).join("")}</tbody></table>`;
-      document.getElementById("detail-modal").classList.remove("hidden");
+  document.getElementById("score-tbody").innerHTML = STUDENTS.map(s => `
+    <tr class="border-b border-amber-300 ${s.rank===1 ? 'bg-yellow-200/75' : s.rank===5 ? 'bg-red-100/90' : 'bg-white/75'}">
+      <td class="p-2 text-center">${s.rank===1?'👑1':s.rank===5?'😈5':s.rank}</td>
+      <td class="p-2">${s.name}</td>
+      <td class="p-2 text-center">${s.q[0]}</td>
+      <td class="p-2 text-center">${s.q[1]}</td>
+      <td class="p-2 text-center ${s.q[2]===0?'text-red-600':''}">${s.q[2]}</td>
+      <td class="p-2 text-center ${s.q[3]===0?'text-red-600':''}">${s.q[3]}</td>
+      <td class="p-2 text-center text-rose-700 text-base">${s.total}</td>
+    </tr>
+  `).join("");
+}
+
+// ============================================================================
+// 7. キングボンビー罰ゲームルーレット
+// ============================================================================
+let spinningPenalty = false;
+function initPenaltyList() {
+  document.getElementById("penalty-list").innerHTML = PENALTIES.map((p, i) => `<li>${i+1}. ${p}</li>`).join("");
+}
+
+async function spinPenalty() {
+  if (spinningPenalty) return;
+  await initAudio();
+  spinningPenalty = true;
+  const tag = document.getElementById("roulette-tag");
+  const txt = document.getElementById("roulette-text");
+  tag.textContent = "😈 キングボンビーが運命を選択中…!!";
+  bonbyActive = true;
+  skyColorTarget.setHex(0x450a0a);
+  playDiceRoll();
+
+  for (let i = 0; i < 22; i++) {
+    txt.textContent = PENALTIES[Math.floor(Math.random() * PENALTIES.length)];
+    await wait(55 + i * 12);
+  }
+  const chosen = PENALTIES[Math.floor(Math.random() * PENALTIES.length)];
+  tag.textContent = "🔥 悪行決定!! 執行せよ!! 🔥";
+  txt.textContent = chosen;
+  playBonbyDoom();
+  triggerFlash("#ef4444");
+  triggerShake();
+  spawnDanmakuBatch(["罰ゲーム決定ｗｗｗ", "キングボンビー容赦ねぇ!!", "今すぐ執行だああ🔥"], "#fca5a5");
+  spinningPenalty = false;
+}
+
+// ============================================================================
+// 8. ナビゲーション＆イベント配線
+// ============================================================================
+function switchView(name) {
+  ["stage", "charts", "penalty"].forEach(v => {
+    document.getElementById(`view-${v}`).classList.toggle("hidden", v !== name);
+    const nb = document.getElementById(`nav-${v}`);
+    nb.className = v === name
+      ? "nav-btn flex-1 py-1.5 rounded-xl bg-yellow-300 text-red-950 font-black text-xs sm:text-sm mx-1 shadow"
+      : "nav-btn flex-1 py-1.5 rounded-xl bg-black/25 text-white font-black text-xs sm:text-sm mx-1";
+  });
+  document.getElementById("step-bar").classList.toggle("hidden", name !== "stage");
+  if (name === "charts") buildCharts();
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  initThree();
+  initPenaltyList();
+
+  document.getElementById("btn-mute").addEventListener("click", async () => {
+    await initAudio();
+    isMuted = !isMuted;
+    document.getElementById("btn-mute").textContent = isMuted ? "🔇 消音" : "🔊 音ON";
+  });
+
+  document.getElementById("btn-start-auto").addEventListener("click", async () => {
+    await initAudio();
+    autoPlay = true;
+    runRevealStep(0);
+  });
+
+  document.getElementById("btn-start-manual").addEventListener("click", async () => {
+    await initAudio();
+    autoPlay = false;
+    runRevealStep(0);
+  });
+
+  document.getElementById("btn-next").addEventListener("click", () => {
+    if (isAnimating) return;
+    if (currentStep < REVEAL_ORDER.length - 1) runRevealStep(currentStep + 1);
+    else showFinale();
+  });
+
+  document.getElementById("btn-toggle-auto").addEventListener("click", () => {
+    autoPlay = !autoPlay;
+    updateAutoBtn();
+    if (!autoPlay) clearAutoTimer();
+    else if (!isAnimating && currentStep >= 0 && currentStep < REVEAL_ORDER.length - 1) {
+      autoTimer = setTimeout(() => runRevealStep(currentStep + 1), 1800);
     }
+  });
 
-    function renderPunishList() {
-      const ul = document.getElementById("punish-list");
-      ul.innerHTML = "";
-      punishments.forEach((p, idx) => {
-        const li = document.createElement("li");
-        li.className = "punish-item" + (decidedPunish === p ? " hit" : "");
-        li.innerHTML = `<span>${p}</span>${punishments.length > 2 ? `<button type="button" data-del="${idx}" style="background:none;border:none;color:#94a3b8;cursor:pointer;font-weight:900;">✕</button>` : ""}`;
-        ul.appendChild(li);
-      });
-      ul.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => { punishments.splice(Number(b.dataset.del), 1); renderPunishList(); }));
-    }
+  document.getElementById("btn-replay").addEventListener("click", () => {
+    autoPlay = true;
+    runRevealStep(0);
+  });
 
-    function spinPunishment() {
-      if (spinning || !punishments.length) return;
-      spinning = true; decidedPunish = null;
-      const tn = document.getElementById("punish-target").value || "最下位";
-      const btn = document.getElementById("btn-spin");
-      btn.disabled = true; btn.textContent = "回転中...";
-      document.getElementById("punish-status").textContent = `🎰 ${tn} の罰ゲームを抽選中……！`;
-      let t = 0; const stopAt = 16 + Math.floor(Math.random() * punishments.length);
-      spinTimer = setInterval(() => {
-        t++; playFlap(420 + (t % 6) * 80);
-        const idx = t % punishments.length;
-        document.getElementById("punish-result").textContent = punishments[idx];
-        if (t >= stopAt) {
-          clearInterval(spinTimer); spinning = false; decidedPunish = punishments[idx];
-          btn.disabled = false; btn.textContent = "💀 もう一度回す！";
-          document.getElementById("punish-status").textContent = `🔥 【${tn} に決定！！】今すぐ執行せよ！！`;
-          renderPunishList(); playSiren();
-          slamGiantStamp("💀 罰ゲーム決定！！", "#fb7185", "rgba(69,10,26,0.95)");
-          launchDanmaku(`💀 ${tn} 罰ゲーム決定ｗｗｗｗ`, "#fb7185");
-        }
-      }, 75);
-    }
-
-    function switchTab(id) {
-      document.querySelectorAll("#nav-tabs .tab").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
-      ["stage", "charts", "awards", "punishment"].forEach(k => document.getElementById(`panel-${k}`).classList.toggle("hidden", k !== id));
-      if (id === "charts") renderChartsTab();
-      if (id === "awards") renderAwardsTab();
-      if (id === "punishment") renderPunishList();
-    }
-
-    function resetShow() {
-      clearAllTimers();
-      animating = false; step = 0; opened = []; chartRank = null;
-      document.getElementById("suspense-dim").classList.remove("on");
-      document.getElementById("door-suspense").classList.add("hidden");
-      document.getElementById("gate-stage").className = "gate-stage doors-closed";
-      document.getElementById("stage-inner").innerHTML = "";
-      document.getElementById("mc-line").textContent = "「さあ始まりました『ザ・ベスト数学テン』！今夜は波乱の 2位→3位→1位→5位→4位 の順で、溜め＆パタパタ＆ミラーゲート開門でお届けします！」";
-      renderFlapBoard(null); updateNextButton(); switchTab("stage");
-    }
-
-    // Event Bindings
-    document.getElementById("btn-next").addEventListener("click", () => { if (step < ORDER.length) playRevealSequence(ORDER[step], false); });
-    document.getElementById("btn-reset").addEventListener("click", resetShow);
-    document.getElementById("btn-sound").addEventListener("click", () => {
-      soundOn = !soundOn;
-      document.getElementById("btn-sound").textContent = soundOn ? "🔊 爆音SE: ON" : "🔇 爆音SE: OFF";
-    });
-    document.getElementById("btn-voice").addEventListener("click", () => {
-      voiceOn = !voiceOn;
-      if (!voiceOn && "speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
-      document.getElementById("btn-voice").textContent = voiceOn ? "🎙️ MC実況声: ON" : "🔇 MC実況声: OFF";
-    });
-    document.querySelectorAll("[data-se]").forEach(b => b.addEventListener("click", () => {
-      const k = b.dataset.se;
-      if (k === "cheer") { playCrowdCheer(2.2); launchDanmaku("88888888👏👏👏", "#fde047"); }
-      if (k === "horn") { playAirhorn(); launchDanmaku("パパーン！！🎺🔥", "#38bdf8"); }
-      if (k === "out") { playDedeenOut(); slamGiantStamp("📉 アウトーー！！", "#fb7185", "rgba(69,10,26,0.95)"); launchDanmaku("デデーン！アウトｗｗｗ", "#fb7185"); }
-      if (k === "buzzer") { playBuzzer(); launchDanmaku("ブッブー！！🚨", "#fb7185"); }
-      if (k === "gasp") { playCrowdGasp(); launchDanmaku("ええええええ〜っ！？😱", "#c4b5fd"); }
-      if (k === "drum") { playDrumroll(1.2); }
-    }));
-    document.getElementById("btn-spin").addEventListener("click", spinPunishment);
-    document.getElementById("btn-close-modal").addEventListener("click", () => document.getElementById("detail-modal").classList.add("hidden"));
-    document.getElementById("detail-modal").addEventListener("click", e => { if (e.target.id === "detail-modal") document.getElementById("detail-modal").classList.add("hidden"); });
-    document.getElementById("danmaku-form").addEventListener("submit", e => {
-      e.preventDefault();
-      const inp = document.getElementById("danmaku-input");
-      if (!inp.value.trim()) return;
-      launchDanmaku(inp.value.trim(), "#fde047"); inp.value = "";
-    });
-    document.querySelectorAll("[data-quick]").forEach(b => b.addEventListener("click", () => launchDanmaku(b.dataset.quick, "#38bdf8")));
-    document.getElementById("punish-form").addEventListener("submit", e => {
-      e.preventDefault();
-      const inp = document.getElementById("punish-input");
-      if (!inp.value.trim()) return;
-      punishments.push(`🎯 ${inp.value.trim()}`); inp.value = ""; renderPunishList();
-    });
-    document.querySelectorAll("#nav-tabs .tab").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
-
-    window.addEventListener("load", () => {
-      renderFlapBoard(null); updateNextButton(); renderPunishList();
-    });
-  </script>
+  document.getElementById("btn-go-charts").addEventListener("click", () => switchView("charts"));
+  document.getElementById("btn-go-penalty").addEventListener("click", () => switchView("penalty"));
+  document.getElementById("nav-stage").addEventListener("click", () => switchView("stage"));
+  document.getElementById("nav-charts").addEventListener("click", () => switchView("charts"));
+  document.getElementById("nav-penalty").addEventListener("click", () => switchView("penalty"));
+  document.getElementById("btn-spin-penalty").addEventListener("click", spinPenalty);
+});
+</script>
 </body>
 </html>
