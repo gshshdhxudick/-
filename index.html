@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>桃鉄3D!! 数学電鉄 第9回・極極難 超リアル3D＆爆笑イベントSP</title>
+<title>桃鉄3D!! 数学電鉄 第9回・極極難 フォトリアル3D＆爆音実況・画面いっぱい弾幕SP</title>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tone@14.8.49/build/Tone.js"></script>
@@ -21,7 +21,7 @@
     text-shadow:
       -2px -2px 0 #1a0b00, 2px -2px 0 #1a0b00,
       -2px  2px 0 #1a0b00, 2px  2px 0 #1a0b00,
-       0px  4px 0 #1a0b00, 0px  8px 18px rgba(0,0,0,0.8);
+       0px  4px 0 #1a0b00, 0px  8px 18px rgba(0,0,0,0.85);
   }
   .momo-stroke-sm {
     text-shadow:
@@ -29,7 +29,7 @@
       -1.5px  1.5px 0 #1a0b00, 1.5px  1.5px 0 #1a0b00;
   }
   .momo-panel {
-    background: linear-gradient(180deg, rgba(255,253,244,0.95) 0%, rgba(255,239,194,0.95) 100%);
+    background: linear-gradient(180deg, rgba(255,253,244,0.94) 0%, rgba(255,239,194,0.94) 100%);
     border: 4px solid #c2410c;
     box-shadow: 0 8px 0 #7c2d12, 0 18px 36px rgba(0,0,0,0.65);
     color: #1f1308;
@@ -52,44 +52,38 @@
     box-shadow: 0 5px 0 #450a0a, 0 10px 20px rgba(0,0,0,0.5);
     color: #fff;
   }
-  #danmaku-layer { position: fixed; inset: 0; pointer-events: none; z-index: 45; overflow: hidden; }
+  /* 画面いっぱい超密集弾幕レイヤー */
+  #danmaku-layer { position: fixed; inset: 0; pointer-events: none; z-index: 46; overflow: hidden; }
   .danmaku-item {
     position: absolute; white-space: nowrap; font-weight: 900;
-    text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000;
+    letter-spacing: 0.02em;
+    text-shadow:
+      -2px -2px 0 rgba(0,0,0,0.95), 2px -2px 0 rgba(0,0,0,0.95),
+      -2px  2px 0 rgba(0,0,0,0.95), 2px  2px 0 rgba(0,0,0,0.95),
+       0px  3px 8px rgba(0,0,0,0.85);
     animation: flyLeft linear forwards;
+    will-change: transform;
   }
-  @keyframes flyLeft { from { transform: translateX(105vw); } to { transform: translateX(-150%); } }
+  @keyframes flyLeft { from { transform: translate3d(104vw, 0, 0); } to { transform: translate3d(-155%, 0, 0); } }
   /* 緊急速報ニュースティッカー */
-  .ticker-track {
-    display: inline-block; white-space: nowrap;
-    animation: tickerMove 26s linear infinite;
-  }
-  @keyframes tickerMove {
-    0%   { transform: translateX(0%); }
-    100% { transform: translateX(-50%); }
-  }
+  .ticker-track { display: inline-block; white-space: nowrap; animation: tickerMove 26s linear infinite; }
+  @keyframes tickerMove { 0% { transform: translateX(0%); } 100% { transform: translateX(-50%); } }
   /* 集中線スピードライン */
   #speedlines-overlay {
     position: fixed; inset: 0; pointer-events: none; z-index: 35;
     opacity: 0; transition: opacity 0.18s ease;
-    background: repeating-conic-gradient(
-      from 0deg at 50% 45%,
-      rgba(255,255,255,0.28) 0deg 2deg,
-      transparent 2deg 8deg
-    );
+    background: repeating-conic-gradient(from 0deg at 50% 45%, rgba(255,255,255,0.28) 0deg 2deg, transparent 2deg 8deg);
     mask-image: radial-gradient(circle at 50% 45%, transparent 20%, black 72%);
     -webkit-mask-image: radial-gradient(circle at 50% 45%, transparent 20%, black 72%);
   }
   @keyframes spinLines { from { transform: scale(1.3) rotate(0deg); } to { transform: scale(1.3) rotate(360deg); } }
   .speedlines-on { opacity: 0.95 !important; animation: spinLines 2.4s linear infinite; }
-  /* 巨大カットインバナー */
   #cutin-banner {
     position: fixed; left: 0; right: 0; top: 32%; z-index: 42; pointer-events: none;
     transform: translateX(-120%) skewX(-12deg);
     transition: transform 0.3s cubic-bezier(.16,1,.3,1);
   }
   #cutin-banner.show { transform: translateX(0) skewX(-12deg); }
-  /* 揺れ・看板粉砕 */
   @keyframes shakeHard {
     0%,100% { transform: translate(0,0) rotate(0deg); }
     15% { transform: translate(-12px, 8px) rotate(-1.8deg); }
@@ -131,14 +125,14 @@
 </head>
 <body class="select-none">
 
-<!-- 全画面 超リアル3D 桃鉄ワールドキャンバス -->
+<!-- 全画面 フォトリアル3D 桃鉄ワールドキャンバス -->
 <div id="three-wrap" class="fixed inset-0 z-0">
   <canvas id="three-canvas" class="w-full h-full block"></canvas>
 </div>
 
 <!-- 集中線＆赤嵐＆フラッシュ -->
 <div id="speedlines-overlay"></div>
-<div id="storm-vignette" class="fixed inset-0 z-20 pointer-events-none opacity-0 transition-opacity duration-500" style="background: radial-gradient(circle, transparent 36%, rgba(185,28,28,0.75) 100%);"></div>
+<div id="storm-vignette" class="fixed inset-0 z-20 pointer-events-none opacity-0 transition-opacity duration-500" style="background: radial-gradient(circle, transparent 36%, rgba(185,28,28,0.78) 100%);"></div>
 <div id="flash-overlay" class="fixed inset-0 z-40 pointer-events-none opacity-0 transition-opacity duration-150 bg-white"></div>
 
 <!-- 桃鉄風 巨大イベントカットインバナー -->
@@ -147,7 +141,7 @@
   <div id="cutin-main" class="text-2xl sm:text-4xl font-black text-white momo-stroke">目的地とうちゃーく!!</div>
 </div>
 
-<!-- ニコ動風 自動弾幕レイヤー -->
+<!-- 画面いっぱい ニコ動風 超密集弾幕レイヤー -->
 <div id="danmaku-layer"></div>
 
 <!-- メイン UI オーバーレイ -->
@@ -158,7 +152,7 @@
     <div class="flex items-center gap-2 min-w-0">
       <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-gradient-to-br from-pink-500 to-rose-600 border-2 border-yellow-300 shadow-lg text-xl shrink-0">🍑</span>
       <div class="leading-tight truncate">
-        <div class="text-[11px] font-black tracking-wider text-yellow-300 momo-stroke-sm">第9回 極極難・超リアル3D＆爆笑イベントSP</div>
+        <div class="text-[11px] font-black tracking-wider text-yellow-300 momo-stroke-sm">第9回 極極難・フォトリアル3D＆画面いっぱい弾幕</div>
         <div class="text-base sm:text-lg font-black text-white momo-stroke truncate">桃鉄3D!! 数学電鉄LIVE</div>
       </div>
     </div>
@@ -188,13 +182,13 @@
 
     <!-- タイトル待機カード -->
     <div id="intro-card" class="pointer-events-auto w-full max-w-md momo-panel rounded-3xl p-5 text-center mb-2">
-      <div class="inline-block px-3 py-1 rounded-full bg-red-600 text-yellow-200 text-xs font-black mb-2 shadow">🚂 超リアル3D列島＆爆笑ハプニング乱入SP 🎙️</div>
+      <div class="inline-block px-3 py-1 rounded-full bg-red-600 text-yellow-200 text-xs font-black mb-2 shadow">🚂 フォトリアル空＆海・リアル音響・画面いっぱい弾幕SP 🎙️</div>
       <h1 class="text-2xl sm:text-3xl font-black text-rose-700 leading-tight mb-2">
         第9回 極極難<br>数学電鉄 順位発表!!
       </h1>
       <p class="text-xs sm:text-sm font-bold text-amber-950 mb-3 leading-relaxed">
         発表順：<span class="text-red-600 font-black">2位 → 3位 → 1位 → 5位 → 4位</span>!!<br>
-        赤い3D鉄橋・波打つ海・<span class="text-purple-700 font-black">エンスト黒煙暴走</span>・<span class="text-amber-700 font-black">3D打ち上げ花火</span>・<span class="text-red-700 font-black">3D落雷＆火山噴火</span>・<span class="text-blue-700 font-black">ズコーッSE＆生実況</span>全部入り!!
+        立体雲スカイドーム・リアルSL蒸気音＆歓声・<span class="text-purple-700 font-black">画面を埋め尽くす爆笑弾幕</span>・<span class="text-red-700 font-black">3D落雷＆火山噴火</span>全開でお届け!!
       </p>
       <div class="flex flex-col gap-2">
         <button id="btn-start-auto" type="button" class="momo-btn w-full py-3.5 rounded-2xl text-lg font-black tracking-wide">
@@ -204,7 +198,7 @@
           🎲 1駅ずつ自分のペースで進む
         </button>
       </div>
-      <p class="text-[10px] font-bold text-amber-900/70 mt-2">💡 発表中に空をタップすると隠し3D花火＆草弾幕が飛ぶよ！</p>
+      <p class="text-[10px] font-bold text-amber-900/70 mt-2">💡 発表中に空をタップすると隠し3D花火＆草弾幕ラッシュが炸裂！</p>
     </div>
 
     <!-- ドラマチック演出テロップ＆偽物粉砕オーバーレイ -->
@@ -324,7 +318,7 @@
     </div>
   </section>
 
-  <!-- 緊急速報ニュースティッカー（ボトムバー直上） -->
+  <!-- 緊急速報ニュースティッカー -->
   <div class="fixed bottom-12 inset-x-0 z-25 bg-black/85 border-t border-yellow-400/60 py-0.5 overflow-hidden pointer-events-none">
     <div class="ticker-track text-[11px] font-black text-yellow-200">
       <span class="mx-6">🚨【緊急速報】第3問・空間図形で全社長の総資産が壊滅状態に…</span>
@@ -346,7 +340,7 @@
 
 <script>
 // ============================================================================
-// 1. 第9回 採点結果データ（100% 検証済み実データ）＆ 爆笑ハプニング台本
+// 1. 第9回 採点結果データ（100% 検証済み実データ）＆ 超大量弾幕プール
 // ============================================================================
 const STUDENTS = [
   {
@@ -360,7 +354,14 @@ const STUDENTS = [
     cutinMain: "第1位 圧倒的大富豪・若山社長!!",
     voiceLine: "銀河鉄道ワープからの、目的地とうちゃーく！栄えある第1位は、若山社長！圧倒的58点！第4問16点の剛腕で、見事ぶっちぎりの大富豪です！おめでとうございます！",
     comment: "【爆褒め】ぶっちぎりの58点で目的地一番乗り!! 第1問20・第2問22・第4問16と極極難を涼しい顔で粉砕する圧倒的剛腕!! 第3問0点すら『他の4人も全員死んでるから誤差』と言い切れる王者の風格!! 今すぐ物件を買い占めろ!!",
-    danmaku: ["若山社長つよすぎｗｗｗ", "打ち上げ花火ｷﾀ━━(ﾟ∀ﾟ)━━!!", "58点はバケモノ", "大問4で16点エグい", "👑絶対王者誕生!!", "銀河鉄道カード発動!!"]
+    danmaku: [
+      "若山社長つよすぎｗｗｗ", "打ち上げ花火ｷﾀ━━(ﾟ∀ﾟ)━━!!", "58点はバケモノ!!",
+      "大問4で16点エグすぎ", "👑絶対王者誕生!!", "銀河鉄道カード発動!!",
+      "888888888888888", "駿河の天才きたあああ!!", "圧倒的1位おめでとう!!",
+      "2位と15点差はエグいｗ", "物件全部買い占めろ!!", "極極難で58点は神!!",
+      "第2問22点バケモンかよ", "大富豪おめえええ🎉🎉", "レベチすぎるｗｗ",
+      "これが王者の風格か…", "桃鉄の主人公確定👑", "88888888!!"
+    ]
   },
   {
     rank: 2, name: "二村くん", shortName: "二村社長", total: 43,
@@ -373,7 +374,13 @@ const STUDENTS = [
     cutinMain: "第2位 堅実経営・二村社長!!",
     voiceLine: "第2位は、二村社長！得点は43点！全大問でコツコツ稼ぐ堅実経営！しかし1位とは15点差、ここで満足するとスリの銀次に全部持っていかれますよ！",
     comment: "【総評】43点で堂々の2位フィニッシュ!! 全大問でコツコツ得点をもぎ取る堅実経営が光ったが、1位若山社長とは15点差!! ここで満足してると次のターンでスリの銀次にやられるぞ!! 第1問13点の取りこぼしを今すぐ回収せよ!!",
-    danmaku: ["二村くん2位ナイス！", "安定感あるな〜", "第3問で3点取ったの偉いｗ", "スリの銀次に気をつけろｗ", "急行カードで追い上げろ！"]
+    danmaku: [
+      "二村くん2位ナイス!!", "安定感あるな〜", "第3問で3点取ったの偉いｗ",
+      "スリの銀次に気をつけろｗ", "急行カードで追い上げろ！", "43点おつかれ!!",
+      "全大問0点なしは強い！", "銀メダルおめ🥈", "1位まであと15点!!",
+      "堅実経営の鏡✨", "8888888", "次は1位狙えるぞ!!",
+      "第4問10点ナイス！", "二村社長ｷﾀ━━(ﾟ∀ﾟ)━━!!", "看板割れて草ｗｗ"
+    ]
   },
   {
     rank: 3, name: "はるとくん（ちな）", shortName: "はると社長", total: 34,
@@ -386,7 +393,13 @@ const STUDENTS = [
     cutinMain: "第3位 後半ガス欠・はると社長!!",
     voiceLine: "おっと、列車から黒煙が上がってエンストしたあ！第3位は、はると社長！34点！第1問はまさかの22点で全体トップ！なのに後半で完全に燃料切れです！ズコーッ！",
     comment: "【辛口ツッコミ】第1問はまさかの22点で全体1位!! なのに第2問8点・第3問0点・第4問4点と後半で完全にガス欠＆脱線事故!! ロケットスタートした瞬間にエンストするポンコツ蒸気機関車か!! 後半のスタミナを買い直せ!!",
-    danmaku: ["黒煙ワロタｗｗｗ", "第1問22点で全体1位なのにｗｗ", "後半の失速エグすぎ草", "ズコーッ🚂💨", "第3問0点チーン…"]
+    danmaku: [
+      "黒煙ワロタｗｗｗｗ", "第1問22点で全体1位なのにｗｗ", "後半の失速エグすぎ草",
+      "ズコーッ🚂💨", "第3問0点チーン…", "前半だけの男ｗｗｗ",
+      "ジェットコースター草", "燃料切れで停車中ｗ", "34点ギリ3位!!",
+      "はると社長エンストｗｗ", "第1問22点はガチですごい", "後半どこ行ったｗｗ",
+      "スタミナ買えｗｗ", "脱線事故発生🚨", "草生えまくりｗｗｗ"
+    ]
   },
   {
     rank: 4, name: "田中陸くん", shortName: "田中陸社長", total: 30,
@@ -399,7 +412,13 @@ const STUDENTS = [
     cutinMain: "第4位 薄氷サバイバル・田中陸社長!!",
     voiceLine: "第4位は、田中陸社長！30点でギリギリ最下位を回避！貧乏神をなすりつけて逃げ切りましたが、第4問確率はまさかの0点！チーン！サイコロを振る資格がありません！",
     comment: "【辛口罵倒】30点でギリギリ最下位回避!! 第2問17点は見事だが、第4問確率0点はもはやサイコロの目が全部0だったレベル!! 横井くんに貧乏神をなすりつけて生き延びただけの薄氷4位、次こそキングボンビーの餌食だぞ!!",
-    danmaku: ["第4問0点チーンｗｗ", "ギリ4位で草", "なすりつけ成功乙！！", "確率0点＝サイコロ振れない", "第2問17点だけで生き延びた男"]
+    danmaku: [
+      "第4問0点チーンｗｗｗ", "ギリ4位で草", "なすりつけ成功乙！！",
+      "確率0点＝サイコロ振れないｗ", "第2問17点だけで生き延びた男", "最下位回避おめ（？）",
+      "30点あぶねえええ!!", "4点差でセーフｗｗ", "第3問3点取ったのデカい！",
+      "次はボンビー確定だぞ😈", "チーン…🔔", "ズコーッｗｗｗ",
+      "薄氷の4位サバイバル", "確率勉強しろｗｗ", "セーフセーフｗｗ"
+    ]
   },
   {
     rank: 5, name: "横井くん（東すすむ）", shortName: "横井社長", total: 26,
@@ -412,8 +431,22 @@ const STUDENTS = [
     cutinMain: "キングボンビー降臨!! 最下位・横井社長!!",
     voiceLine: "ぎゃあああ！雷が落ちた！火山が大噴火！キングボンビー降臨！最下位は、横井社長！26点！第1問19点からの地獄の急降下！数学の記憶がすべて燃えてしまうのねん！今すぐ罰ゲームだボンビー！",
     comment: "【超辛口罵倒】26点で堂々の最下位＆キングボンビー降臨!! 第1問19点で『おっ、今日いけるか？』と一瞬だけ夢を見させておいて、第2問6点・第3問1点・第4問0点の地獄の急降下!! 赤マス3連踏み＋デビルカード全盛り!! 今すぐ罰ゲームルーレットを回せ!!",
-    danmaku: ["落雷＆噴火ｷﾀ━━━━(ﾟ∀ﾟ)━━━━!!", "26点ｗｗｗｗ", "第4問0点・第3問1点地獄絵図", "赤マス踏みすぎワロタ", "罰ゲーム確定演出🔥🔥🔥", "東すすむ→西へ爆走中ｗ"]
+    danmaku: [
+      "落雷＆噴火ｷﾀ━━━━(ﾟ∀ﾟ)━━━━!!", "26点ｗｗｗｗｗｗ", "第4問0点・第3問1点地獄絵図",
+      "赤マス踏みすぎワロタ", "罰ゲーム確定演出🔥🔥🔥", "東すすむ→西へ爆走中ｗ",
+      "キングボンビー降臨😈⚡", "デビルカード全盛りｗｗ", "第1問19点からなぜこうなった",
+      "破産申請まったなしｗｗ", "ぎゃあああああ!!", "草草草草草草草",
+      "最下位おめ（？）", "火山噴火してて草🌋", "今すぐルーレット回せ!!",
+      "数学の記憶が燃えた🔥", "横井社長ドンマイｗｗ", "地獄駅とうちゃーく!!"
+    ]
   }
+];
+
+const AMBIENT_DANMAKU = [
+  "ｷﾀ━━━━(ﾟ∀ﾟ)━━━━!!", "背景リアルすぎん！？", "桃鉄感やばいｗｗ",
+  "誰が1位だ！？", "最下位こわすぎｗ", "第9回ムズすぎたよな…",
+  "サイコロ回れえええ🎲", "汽笛リアルで草🚂", "画面いっぱい弾幕ううう!!",
+  "偽物看板くるぞｗｗ", "キングボンビーだけは勘弁😈", "みんなスマホ注目!!"
 ];
 
 const REVEAL_ORDER = [1, 2, 0, 4, 3];
@@ -430,12 +463,23 @@ const PENALTIES = [
 ];
 
 // ============================================================================
-// 2. 生実況アナウンサー ＋ バラエティ爆笑SE強化版 Tone.js
+// 2. リアル物理モデリング音響（Tone.js）＋ 自然な日本語アナウンサー実況
 // ============================================================================
 let audioReady = false, isMuted = false, voiceOn = true;
-let brassSynth, leadSynth, bassSynth, noiseSynth, snareSynth, bellSynth;
+let brassSection, steamNoise, steamFilter, timpani, crowdNoise, crowdFilter, bellSynth, glassSynth, subDrop;
 
-function speakAnnouncer(text, rate = 1.18, pitch = 1.12) {
+function pickBestJapaneseVoice() {
+  if (!("speechSynthesis" in window)) return null;
+  const voices = window.speechSynthesis.getVoices() || [];
+  const preferred = ["Kyoko", "Otoya", "Nanami", "Keita", "Google 日本語", "O-Ren", "Hattori"];
+  for (const p of preferred) {
+    const found = voices.find(v => v.name && v.name.includes(p));
+    if (found) return found;
+  }
+  return voices.find(v => v.lang && v.lang.startsWith("ja")) || null;
+}
+
+function speakAnnouncer(text, rate = 1.12, pitch = 1.08) {
   const bar = document.getElementById("announcer-bar");
   const txtEl = document.getElementById("announcer-text");
   bar.classList.remove("hidden");
@@ -448,9 +492,8 @@ function speakAnnouncer(text, rate = 1.18, pitch = 1.12) {
     uttr.rate = rate;
     uttr.pitch = pitch;
     uttr.volume = 1.0;
-    const voices = window.speechSynthesis.getVoices();
-    const jp = voices.find(v => v.lang && v.lang.startsWith("ja"));
-    if (jp) uttr.voice = jp;
+    const v = pickBestJapaneseVoice();
+    if (v) uttr.voice = v;
     window.speechSynthesis.speak(uttr);
   } catch (e) {}
 }
@@ -459,86 +502,139 @@ async function initAudio() {
   if (audioReady) return;
   try {
     await Tone.start();
-    const reverb = new Tone.Reverb({ decay: 1.6, wet: 0.28 }).toDestination();
-    brassSynth = new Tone.PolySynth(Tone.Synth, {
-      oscillator: { type: "sawtooth" },
-      envelope: { attack: 0.02, decay: 0.18, sustain: 0.45, release: 0.35 }
-    }).connect(reverb);
-    brassSynth.volume.value = -10;
+    const hall = new Tone.Reverb({ decay: 2.2, wet: 0.32 }).toDestination();
+    const comp = new Tone.Compressor(-16, 4).connect(hall);
 
-    leadSynth = new Tone.PolySynth(Tone.Synth, {
-      oscillator: { type: "triangle" },
-      envelope: { attack: 0.01, decay: 0.14, sustain: 0.2, release: 0.3 }
-    }).toDestination();
-    leadSynth.volume.value = -6;
+    // リアル・ブラスセクション（デチューン厚音＋ローパス濾波）
+    const brassFilter = new Tone.Filter(2400, "lowpass").connect(comp);
+    brassSection = new Tone.PolySynth(Tone.Synth, {
+      oscillator: { type: "fatsawtooth", count: 3, spread: 18 },
+      envelope: { attack: 0.035, decay: 0.22, sustain: 0.55, release: 0.45 }
+    }).connect(brassFilter);
+    brassSection.volume.value = -9;
 
-    bassSynth = new Tone.MonoSynth({
-      oscillator: { type: "sawtooth" },
-      filter: { Q: 3, type: "lowpass", rolloff: -12 },
-      envelope: { attack: 0.015, decay: 0.22, sustain: 0.45, release: 0.35 }
-    }).toDestination();
-    bassSynth.volume.value = -8;
+    // リアル・SL蒸気排気＆ガタンゴトン音（バンドパス＋ブラウンノイズ）
+    steamFilter = new Tone.Filter({ frequency: 950, type: "bandpass", Q: 1.4 }).connect(comp);
+    steamNoise = new Tone.NoiseSynth({
+      noise: { type: "brown" },
+      envelope: { attack: 0.01, decay: 0.14, sustain: 0.02, release: 0.08 }
+    }).connect(steamFilter);
+    steamNoise.volume.value = -4;
 
+    // リアル・ティンパニ＆ドラムロール（MembraneSynth）
+    timpani = new Tone.MembraneSynth({
+      pitchDecay: 0.06, octaves: 4,
+      envelope: { attack: 0.004, decay: 0.28, sustain: 0.01, release: 0.25 }
+    }).connect(comp);
+    timpani.volume.value = -6;
+
+    // リアル・スタジオ歓声＆拍手ノイズ（ピンクノイズ＋フォームフィルタ）
+    crowdFilter = new Tone.Filter({ frequency: 1400, type: "bandpass", Q: 0.8 }).connect(hall);
+    crowdNoise = new Tone.NoiseSynth({
+      noise: { type: "pink" },
+      envelope: { attack: 0.15, decay: 0.9, sustain: 0.2, release: 0.6 }
+    }).connect(crowdFilter);
+    crowdNoise.volume.value = -9;
+
+    // リアル・ガラス粉砕＆金属チャイム
+    glassSynth = new Tone.MetalSynth({
+      frequency: 420, envelope: { attack: 0.001, decay: 0.32, release: 0.18 },
+      harmonicity: 5.1, modulationIndex: 32, resonance: 4500, octaves: 1.8
+    }).connect(hall);
+    glassSynth.volume.value = -10;
+
+    // 0点専用おりん音（倍音サイン）
     bellSynth = new Tone.Synth({
       oscillator: { type: "sine" },
-      envelope: { attack: 0.002, decay: 1.4, sustain: 0, release: 0.8 }
-    }).connect(reverb);
-    bellSynth.volume.value = -5;
+      envelope: { attack: 0.002, decay: 1.8, sustain: 0, release: 1.0 }
+    }).connect(hall);
+    bellSynth.volume.value = -4;
 
-    noiseSynth = new Tone.NoiseSynth({
-      noise: { type: "white" },
-      envelope: { attack: 0.005, decay: 0.28, sustain: 0 }
-    }).toDestination();
-    noiseSynth.volume.value = -7;
-
-    snareSynth = new Tone.NoiseSynth({
-      noise: { type: "pink" },
-      envelope: { attack: 0.003, decay: 0.06, sustain: 0 }
-    }).toDestination();
-    snareSynth.volume.value = -11;
+    // 雷鳴・サブベースインパクト
+    subDrop = new Tone.MembraneSynth({
+      pitchDecay: 0.35, octaves: 6,
+      envelope: { attack: 0.005, decay: 0.95, sustain: 0.05, release: 0.6 }
+    }).connect(hall);
+    subDrop.volume.value = -3;
 
     audioReady = true;
   } catch (e) {}
 }
 
-function playSteamWhistleAndChug() {
+function playRealisticSteamTrain() {
   if (!audioReady || isMuted) return;
   const now = Tone.now();
-  brassSynth.triggerAttackRelease(["E5", "G#5", "B5"], "4n", now);
-  brassSynth.triggerAttackRelease(["E5", "G#5", "B5"], "8n", now + 0.36);
-  ["C5","E5","G5","A5","G5","E5","F5","G5"].forEach((n, i) => leadSynth.triggerAttackRelease(n, "16n", now + 0.52 + i * 0.12));
-  for (let i = 0; i < 8; i++) snareSynth.triggerAttackRelease("32n", now + 0.48 + i * 0.15);
-}
-
-function playDrumrollAndDice() {
-  if (!audioReady || isMuted) return;
-  const now = Tone.now();
-  for (let i = 0; i < 16; i++) {
-    snareSynth.triggerAttackRelease("64n", now + i * 0.055);
-    if (i % 2 === 0) leadSynth.triggerAttackRelease(i % 4 === 0 ? "G5" : "C6", "32n", now + i * 0.055);
+  // 1) リアル蒸気汽笛（息の混ざった3和音＋わずかな音程揺らぎ）
+  brassSection.triggerAttackRelease(["E5", "G#5", "B5"], "2n", now);
+  steamNoise.triggerAttackRelease("4n", now);
+  brassSection.triggerAttackRelease(["E5", "G#5", "B5"], "8n", now + 0.52);
+  // 2) シュッポッポッポ＋ガタンゴトン走行リズム！
+  for (let i = 0; i < 10; i++) {
+    const t = now + 0.65 + i * 0.14;
+    steamNoise.triggerAttackRelease("16n", t);
+    if (i % 4 === 0 || i % 4 === 1) timpani.triggerAttackRelease("G2", "32n", t);
   }
 }
 
-function playShatterAndCrowdGasp() {
+function playRealisticDrumroll() {
   if (!audioReady || isMuted) return;
   const now = Tone.now();
-  noiseSynth.triggerAttackRelease("4n", now);
-  bassSynth.triggerAttackRelease("C1", "2n", now);
-  leadSynth.triggerAttackRelease(["C6", "F#6", "B6", "D#7"], "16n", now + 0.02);
-  brassSynth.triggerAttackRelease(["C4", "Db4", "G4"], "8n", now + 0.08);
+  for (let i = 0; i < 18; i++) {
+    const t = now + i * 0.052;
+    timpani.triggerAttackRelease(i % 2 === 0 ? "C3" : "D3", "32n", t, 0.35 + (i / 18) * 0.65);
+  }
+  crowdNoise.triggerAttackRelease("2n", now + 0.25);
 }
 
-function playZukoTrombone() {
-  // 爆笑「ズコーッ!!（ワウワウワウワ〜）」
+function playRealisticShatter() {
   if (!audioReady || isMuted) return;
   const now = Tone.now();
-  [["Eb4", 0, "8n"], ["D4", 0.18, "8n"], ["Db4", 0.36, "8n"], ["C4", 0.54, "2n"]].forEach(([n, t, d]) => {
-    brassSynth.triggerAttackRelease(n, d, now + t);
+  subDrop.triggerAttackRelease("C2", "2n", now);
+  glassSynth.triggerAttackRelease("16n", now);
+  glassSynth.triggerAttackRelease("16n", now + 0.06);
+  glassSynth.triggerAttackRelease("16n", now + 0.13);
+  crowdNoise.triggerAttackRelease("2n", now + 0.05);
+}
+
+function playRealisticThunderBonby() {
+  if (!audioReady || isMuted) return;
+  const now = Tone.now();
+  // 落雷クラック＋地響き雷鳴＋悪魔ブラス
+  glassSynth.triggerAttackRelease("8n", now);
+  subDrop.triggerAttackRelease("F1", "1n", now);
+  steamNoise.triggerAttackRelease("2n", now + 0.05);
+  [["C2",0.1],["B1",0.32],["Bb1",0.54],["Eb1",0.82]].forEach(([n,t]) => {
+    brassSection.triggerAttackRelease([n, "F#3", "C4"], "4n", now + t);
   });
 }
 
+function playRealisticKingFanfare() {
+  if (!audioReady || isMuted) return;
+  const now = Tone.now();
+  [["C5",0,"8n"],["C5",0.13,"8n"],["C5",0.26,"8n"],["F5",0.42,"4n"],["G5",0.7,"8n"],["A5",0.86,"4n"],["C6",1.12,"1n"]].forEach(([n,t,d]) => {
+    brassSection.triggerAttackRelease(n, d, now + t);
+  });
+  brassSection.triggerAttackRelease(["C4","E4","G4","C5"], "1n", now + 1.12);
+  timpani.triggerAttackRelease("C2", "4n", now + 1.12);
+  // 大歓声＆拍手ラッシュ
+  crowdNoise.triggerAttackRelease("1n", now + 0.9);
+  setTimeout(() => { if (!isMuted && audioReady) crowdNoise.triggerAttackRelease("1n"); }, 700);
+}
+
+function playRealisticNormalFanfare() {
+  if (!audioReady || isMuted) return;
+  const now = Tone.now();
+  [["G4",0],["C5",0.12],["E5",0.24],["G5",0.38]].forEach(([n,t]) => brassSection.triggerAttackRelease(n, "8n", now + t));
+  crowdNoise.triggerAttackRelease("4n", now + 0.35);
+}
+
+function playZukoTrombone() {
+  if (!audioReady || isMuted) return;
+  const now = Tone.now();
+  [["Eb4",0,"8n"],["D4",0.18,"8n"],["Db4",0.36,"8n"],["C4",0.54,"2n"]].forEach(([n,t,d]) => brassSection.triggerAttackRelease(n, d, now + t));
+}
+
 function playChinBell() {
-  // 0点専用「チーン…」おりん音
   if (!audioReady || isMuted) return;
   bellSynth.triggerAttackRelease("B5", "1n", Tone.now());
 }
@@ -546,75 +642,148 @@ function playChinBell() {
 function playFireworkPop() {
   if (!audioReady || isMuted) return;
   const now = Tone.now();
-  noiseSynth.triggerAttackRelease("8n", now);
-  leadSynth.triggerAttackRelease(["C6", "E6", "G6"], "16n", now + 0.02);
-}
-
-function playFanfareKing() {
-  if (!audioReady || isMuted) return;
-  const now = Tone.now();
-  [["C5",0,"8n"],["C5",0.12,"8n"],["C5",0.24,"8n"],["F5",0.38,"4n"],["G5",0.64,"8n"],["A5",0.78,"4n"],["C6",1.05,"2n"]].forEach(([n,t,d]) => {
-    brassSynth.triggerAttackRelease(n, d, now + t);
-    leadSynth.triggerAttackRelease(n, d, now + t);
-  });
-  brassSynth.triggerAttackRelease(["C4","E4","G4","C5"], "2n", now + 1.05);
-  for (let i = 0; i < 12; i++) snareSynth.triggerAttackRelease("16n", now + 1.0 + i * 0.085);
-}
-
-function playFanfareNormal() {
-  if (!audioReady || isMuted) return;
-  const now = Tone.now();
-  [["G4",0],["C5",0.11],["E5",0.22],["G5",0.35]].forEach(([n,t]) => {
-    brassSynth.triggerAttackRelease(n, "8n", now + t);
-    leadSynth.triggerAttackRelease(n, "8n", now + t);
-  });
-}
-
-function playBonbyDoom() {
-  if (!audioReady || isMuted) return;
-  const now = Tone.now();
-  noiseSynth.triggerAttackRelease("2n", now);
-  [["C2",0],["B1",0.2],["Bb1",0.4],["A1",0.62],["Eb1",0.88]].forEach(([n,t]) => bassSynth.triggerAttackRelease(n, "4n", now + t));
-  brassSynth.triggerAttackRelease(["C3","F#3","B3","Eb4"], "1n", now + 0.88);
+  subDrop.triggerAttackRelease("G2", "8n", now);
+  glassSynth.triggerAttackRelease("16n", now + 0.03);
 }
 
 // ============================================================================
-// 3. 超リアル3D 桃鉄ワールド（起伏3D地形・波打つ頂点海・赤いトラス鉄橋・3D落雷・3D花火・黒煙エンスト）
+// 3. フォトリアル3D背景＆ジオラマ（立体雲スカイドーム・PBR質感・ACESトーンマッピング・反射海）
 // ============================================================================
-let scene, camera, renderer, dirLight, sunMesh, seaGeo, seaMesh;
-let trainGroup, trainWheels = [], trainSmoke = [], smokeColor = 0xffffff;
+let scene, camera, renderer, dirLight, hemiLight, skyDome, skyMats = {};
+let seaGeo, seaMesh, trainGroup, trainWheels = [], trainSmoke = [], smokeColor = 0xffffff;
 let diceMesh, bonbyGroup, crownGroup, volcanoLava, lightningGroup;
-let burstParticles = [], lavaBombs = [], clouds = [];
+let burstParticles = [], clouds = [];
 let trackCurve, trainProgress = 0.04, targetProgress = 0.04;
 let diceSpinning = false, diceTimer = 0;
 let bonbyActive = false, bonbyDropY = 16;
 let crownActive = false, trainStalling = false, volcanoErupting = false;
 let lightningTimer = 0;
 let camMode = "follow";
-let skyColorTarget = new THREE.Color(0x38bdf8);
+let fogColorTarget = new THREE.Color(0x93c5fd);
 let camTargetPos = new THREE.Vector3(0, 10, 16);
 let camLookAtTarget = new THREE.Vector3(0, 1, 0);
 let clock = new THREE.Clock();
 
 const STATION_TS = [0.16, 0.34, 0.56, 0.78, 0.94];
 
+// フォトリアル・スカイドームテクスチャ（快晴／銀河黄金ナイト／赤嵐）
+function makeSkyDomeTexture(mode) {
+  const c = document.createElement("canvas");
+  c.width = 1024; c.height = 512;
+  const ctx = c.getContext("2d");
+  const g = ctx.createLinearGradient(0, 0, 0, 512);
+  if (mode === "day") {
+    g.addColorStop(0.0, "#0b3b8c");
+    g.addColorStop(0.32, "#2563eb");
+    g.addColorStop(0.55, "#60a5fa");
+    g.addColorStop(0.74, "#bae6fd");
+    g.addColorStop(0.88, "#fef9c3");
+    g.addColorStop(1.0, "#0369a1");
+  } else if (mode === "galaxy") {
+    g.addColorStop(0.0, "#020617");
+    g.addColorStop(0.38, "#1e1b4b");
+    g.addColorStop(0.68, "#4c1d95");
+    g.addColorStop(0.86, "#f59e0b");
+    g.addColorStop(1.0, "#0f172a");
+  } else {
+    g.addColorStop(0.0, "#0f0202");
+    g.addColorStop(0.38, "#450a0a");
+    g.addColorStop(0.68, "#991b1b");
+    g.addColorStop(0.86, "#ea580c");
+    g.addColorStop(1.0, "#1c0404");
+  }
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 1024, 512);
+
+  // リアルな層状雲・入道雲の描き込み（柔らかい多重ラジアルグラデ）
+  if (mode === "day") {
+    // 太陽レンズフレア
+    const sunG = ctx.createRadialGradient(780, 145, 8, 780, 145, 160);
+    sunG.addColorStop(0, "rgba(255,255,240,1)");
+    sunG.addColorStop(0.18, "rgba(254,240,138,0.85)");
+    sunG.addColorStop(0.55, "rgba(253,224,71,0.18)");
+    sunG.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = sunG;
+    ctx.fillRect(600, 0, 360, 310);
+
+    for (let i = 0; i < 42; i++) {
+      const cx = Math.random() * 1024;
+      const cy = 190 + Math.random() * 170;
+      const rx = 45 + Math.random() * 95;
+      const ry = 16 + Math.random() * 28;
+      const cg = ctx.createRadialGradient(cx, cy - ry*0.2, 4, cx, cy, rx);
+      cg.addColorStop(0, "rgba(255,255,255,0.85)");
+      cg.addColorStop(0.55, "rgba(241,245,249,0.45)");
+      cg.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = cg;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // 水平線の遠景アルプス山脈シルエット
+    ctx.fillStyle = "rgba(30, 58, 138, 0.32)";
+    ctx.beginPath();
+    ctx.moveTo(0, 395);
+    for (let x = 0; x <= 1024; x += 24) {
+      const h = 355 - Math.abs(Math.sin(x * 0.015) * 32 + Math.cos(x * 0.04) * 18);
+      ctx.lineTo(x, h);
+    }
+    ctx.lineTo(1024, 420); ctx.lineTo(0, 420); ctx.closePath(); ctx.fill();
+  } else if (mode === "galaxy") {
+    for (let i = 0; i < 420; i++) {
+      ctx.fillStyle = `rgba(255,255,235,${0.35 + Math.random()*0.65})`;
+      const r = Math.random() * 2.1;
+      ctx.beginPath(); ctx.arc(Math.random()*1024, Math.random()*380, r, 0, Math.PI*2); ctx.fill();
+    }
+  } else {
+    for (let i = 0; i < 36; i++) {
+      const cx = Math.random() * 1024, cy = 140 + Math.random() * 210, rx = 60 + Math.random() * 110;
+      const cg = ctx.createRadialGradient(cx, cy, 8, cx, cy, rx);
+      cg.addColorStop(0, "rgba(20,5,5,0.82)");
+      cg.addColorStop(0.6, "rgba(127,29,29,0.45)");
+      cg.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = cg;
+      ctx.beginPath(); ctx.ellipse(cx, cy, rx, rx*0.35, 0, 0, Math.PI*2); ctx.fill();
+    }
+  }
+  return new THREE.CanvasTexture(c);
+}
+
 function makeTerrainTexture() {
   const c = document.createElement("canvas");
   c.width = 512; c.height = 512;
   const ctx = c.getContext("2d");
-  const g = ctx.createRadialGradient(256, 256, 30, 256, 256, 256);
-  g.addColorStop(0, "#4ade80");
-  g.addColorStop(0.55, "#22c55e");
-  g.addColorStop(0.84, "#15803d");
-  g.addColorStop(0.93, "#fde68a"); // 砂浜の海岸線！
-  g.addColorStop(1, "#d97706");
+  const g = ctx.createRadialGradient(256, 256, 24, 256, 256, 256);
+  g.addColorStop(0.0, "#3f9142");
+  g.addColorStop(0.45, "#2e7d32");
+  g.addColorStop(0.76, "#1b5e20");
+  g.addColorStop(0.88, "#eab676");
+  g.addColorStop(0.95, "#c29258");
+  g.addColorStop(1.0, "#7c5c3e");
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 2400; i++) {
-    ctx.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.07)" : "rgba(0,45,15,0.10)";
-    ctx.fillRect(Math.random()*512, Math.random()*512, 3, 3);
+  // 自然な草むら・森林パッチの質感ノイズ
+  for (let i = 0; i < 4200; i++) {
+    ctx.fillStyle = i % 3 === 0 ? "rgba(255,255,210,0.08)" : (i % 3 === 1 ? "rgba(10,40,12,0.12)" : "rgba(100,180,70,0.09)");
+    ctx.fillRect(Math.random()*512, Math.random()*512, 2 + Math.random()*3, 2 + Math.random()*3);
   }
   return new THREE.CanvasTexture(c);
+}
+
+function makeRockTexture() {
+  const c = document.createElement("canvas");
+  c.width = 256; c.height = 128;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#57534e";
+  ctx.fillRect(0, 0, 256, 128);
+  for (let y = 0; y < 128; y += 6) {
+    ctx.fillStyle = y % 12 === 0 ? "rgba(28,25,23,0.35)" : "rgba(168,162,158,0.22)";
+    ctx.fillRect(0, y, 256, 3);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(8, 1);
+  return t;
 }
 
 function makeDiceTexture(num) {
@@ -634,6 +803,21 @@ function makeDiceTexture(num) {
   }[num];
   pts.forEach(([x,y]) => { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2); ctx.fill(); });
   return new THREE.CanvasTexture(c);
+}
+
+function setSkyMode(mode) {
+  if (!skyDome || !skyMats[mode]) return;
+  skyDome.material = skyMats[mode];
+  if (mode === "day") {
+    fogColorTarget.setHex(0x93c5fd);
+    dirLight.color.setHex(0xfffbeb); dirLight.intensity = 1.45;
+  } else if (mode === "galaxy") {
+    fogColorTarget.setHex(0x1e1b4b);
+    dirLight.color.setHex(0xfde047); dirLight.intensity = 1.1;
+  } else {
+    fogColorTarget.setHex(0x450a0a);
+    dirLight.color.setHex(0xf97316); dirLight.intensity = 1.2;
+  }
 }
 
 function spawn3DBurst(origin, colors, count = 80, speedMul = 1.0) {
@@ -659,15 +843,13 @@ function spawn3DBurst(origin, colors, count = 80, speedMul = 1.0) {
 function trigger3DLightning(targetPos) {
   while (lightningGroup.children.length) lightningGroup.remove(lightningGroup.children[0]);
   const pts = [];
-  let cx = targetPos.x, cz = targetPos.z;
   for (let i = 0; i <= 10; i++) {
     const y = 18 - i * 1.7;
-    const jitter = i === 0 || i === 10 ? 0 : (Math.random() - 0.5) * 1.8;
-    pts.push(new THREE.Vector3(cx + jitter, y, cz + jitter * 0.6));
+    const jitter = i === 0 || i === 10 ? 0 : (Math.random() - 0.5) * 1.9;
+    pts.push(new THREE.Vector3(targetPos.x + jitter, y, targetPos.z + jitter * 0.6));
   }
-  const curve = new THREE.CatmullRomCurve3(pts);
   const bolt = new THREE.Mesh(
-    new THREE.TubeGeometry(curve, 24, 0.16, 6, false),
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.16, 6, false),
     new THREE.MeshBasicMaterial({ color: 0xfef08a })
   );
   lightningGroup.add(bolt);
@@ -678,10 +860,9 @@ function trigger3DLightning(targetPos) {
 function initThree() {
   const canvas = document.getElementById("three-canvas");
   scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x38bdf8);
-  scene.fog = new THREE.FogExp2(0x38bdf8, 0.013);
+  scene.fog = new THREE.FogExp2(0x93c5fd, 0.0105);
 
-  camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 200);
+  camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 260);
   camera.position.set(0, 10, 17);
 
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -689,233 +870,180 @@ function initThree() {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.08;
 
-  // シネマティック太陽光＋環境光
-  scene.add(new THREE.HemisphereLight(0xf0f9ff, 0x14532d, 0.92));
-  dirLight = new THREE.DirectionalLight(0xfffbeb, 1.35);
-  dirLight.position.set(18, 28, 16);
+  // フォトリアル360度スカイドーム
+  skyMats.day = new THREE.MeshBasicMaterial({ map: makeSkyDomeTexture("day"), side: THREE.BackSide, fog: false });
+  skyMats.galaxy = new THREE.MeshBasicMaterial({ map: makeSkyDomeTexture("galaxy"), side: THREE.BackSide, fog: false });
+  skyMats.storm = new THREE.MeshBasicMaterial({ map: makeSkyDomeTexture("storm"), side: THREE.BackSide, fog: false });
+  skyDome = new THREE.Mesh(new THREE.SphereGeometry(130, 32, 24), skyMats.day);
+  scene.add(skyDome);
+
+  // ライティング
+  hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x1b4332, 0.95);
+  scene.add(hemiLight);
+  dirLight = new THREE.DirectionalLight(0xfffbeb, 1.45);
+  dirLight.position.set(22, 28, 16);
   dirLight.castShadow = true;
   dirLight.shadow.mapSize.width = 1024;
   dirLight.shadow.mapSize.height = 1024;
   scene.add(dirLight);
 
-  // 輝く3D太陽
-  sunMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(2.6, 20, 20),
-    new THREE.MeshBasicMaterial({ color: 0xfef08a })
-  );
-  sunMesh.position.set(24, 24, -36);
-  scene.add(sunMesh);
-
-  // 実際に波打つ頂点アニメーション海面！
-  seaGeo = new THREE.PlaneGeometry(180, 180, 36, 36);
+  // リアル反射・頂点波打ちオーシャン
+  seaGeo = new THREE.PlaneGeometry(240, 240, 44, 44);
   seaGeo.rotateX(-Math.PI / 2);
   seaMesh = new THREE.Mesh(
     seaGeo,
-    new THREE.MeshPhongMaterial({ color: 0x0284c7, shininess: 110, specular: 0xe0f2fe, flatShading: true })
+    new THREE.MeshStandardMaterial({ color: 0x0369a1, metalness: 0.35, roughness: 0.22, flatShading: true })
   );
   seaMesh.position.y = -0.58;
   scene.add(seaMesh);
 
-  // 岩肌海岸＋砂浜付き立体日本列島ジオラマ
+  // 地層テクスチャ岩肌＋自然芝生テクスチャ日本列島
   const cliff = new THREE.Mesh(
-    new THREE.CylinderGeometry(13.2, 14.9, 1.25, 40),
-    new THREE.MeshStandardMaterial({ color: 0x78716c, roughness: 0.92 })
+    new THREE.CylinderGeometry(13.2, 15.1, 1.3, 48),
+    new THREE.MeshStandardMaterial({ map: makeRockTexture(), roughness: 0.92 })
   );
   cliff.position.set(0, -0.55, 0);
   cliff.scale.set(1.26, 1, 0.92);
   scene.add(cliff);
 
+  const terrainTex = makeTerrainTexture();
   const terrain = new THREE.Mesh(
-    new THREE.CylinderGeometry(12.8, 13.1, 0.42, 40),
-    new THREE.MeshStandardMaterial({ map: makeTerrainTexture(), roughness: 0.85 })
+    new THREE.CylinderGeometry(12.8, 13.1, 0.42, 48),
+    new THREE.MeshStandardMaterial({ map: terrainTex, bumpMap: terrainTex, bumpScale: 0.12, roughness: 0.88 })
   );
   terrain.position.set(0, 0.08, 0);
   terrain.scale.set(1.26, 1, 0.92);
   terrain.receiveShadow = true;
   scene.add(terrain);
 
-  // 起伏のある3D緑の丘
-  [[-4.5, -4.5, 2.2, 1.1], [3.5, 0.2, 1.8, 0.85], [-9.2, 0.8, 2.0, 0.9]].forEach(([hx, hz, hr, hh]) => {
-    const hill = new THREE.Mesh(
-      new THREE.SphereGeometry(hr, 16, 12),
-      new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.9 })
-    );
-    hill.position.set(hx, 0.15, hz);
-    hill.scale.set(1.3, hh / hr, 1.1);
-    scene.add(hill);
+  // 起伏のある緑の山稜
+  [[-4.5,-4.5,2.4,1.25], [3.5,0.2,1.9,0.95], [-9.2,0.8,2.1,1.0]].forEach(([hx,hz,hr,hh]) => {
+    const hill = new THREE.Mesh(new THREE.SphereGeometry(hr, 20, 14), new THREE.MeshStandardMaterial({ color: 0x2e7d32, roughness: 0.9 }));
+    hill.position.set(hx, 0.14, hz); hill.scale.set(1.3, hh/hr, 1.1); scene.add(hill);
   });
 
-  // リアル3D富士山（裾野＋雪冠）
-  const fuji = new THREE.Mesh(
-    new THREE.ConeGeometry(4.0, 5.6, 28),
-    new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.78 })
-  );
-  fuji.position.set(-8.2, 2.85, -4.9);
-  fuji.castShadow = true;
-  scene.add(fuji);
-  const fujiSnow = new THREE.Mesh(
-    new THREE.ConeGeometry(1.5, 2.1, 28),
-    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45 })
-  );
-  fujiSnow.position.set(-8.2, 4.65, -4.9);
-  scene.add(fujiSnow);
+  // リアル富士山（深い藍色＋冠雪）
+  const fuji = new THREE.Mesh(new THREE.ConeGeometry(4.2, 5.8, 32), new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.82 }));
+  fuji.position.set(-8.2, 2.95, -4.9); fuji.castShadow = true; scene.add(fuji);
+  const fujiSnow = new THREE.Mesh(new THREE.ConeGeometry(1.55, 2.15, 32), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.45 }));
+  fujiSnow.position.set(-8.2, 4.82, -4.9); scene.add(fujiSnow);
 
-  // 噴火する3D活火山（最下位エリア）
-  const volcano = new THREE.Mesh(
-    new THREE.ConeGeometry(2.3, 3.4, 18),
-    new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.95 })
-  );
-  volcano.position.set(4.5, 1.75, -6.2);
-  scene.add(volcano);
-  volcanoLava = new THREE.Mesh(
-    new THREE.SphereGeometry(0.7, 14, 14),
-    new THREE.MeshBasicMaterial({ color: 0xff4500 })
-  );
-  volcanoLava.position.set(4.5, 3.35, -6.2);
-  scene.add(volcanoLava);
+  // 噴火する活火山
+  const volcano = new THREE.Mesh(new THREE.ConeGeometry(2.3, 3.4, 20), new THREE.MeshStandardMaterial({ color: 0x3b1706, roughness: 0.96 }));
+  volcano.position.set(4.5, 1.75, -6.2); scene.add(volcano);
+  volcanoLava = new THREE.Mesh(new THREE.SphereGeometry(0.72, 14, 14), new THREE.MeshBasicMaterial({ color: 0xff4500 }));
+  volcanoLava.position.set(4.5, 3.35, -6.2); scene.add(volcanoLava);
 
-  // 1位駅の豪華・黄金天守閣（3層城！）
+  // 3層・黄金の城
   const castleGrp = new THREE.Group();
-  [ [2.0, 0.85, 0.65, 0xfef3c7], [1.45, 0.7, 1.55, 0xfffbeb], [0.95, 0.55, 2.25, 0xfef08a] ].forEach(([w, h, y, col], idx) => {
-    const fl = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), new THREE.MeshStandardMaterial({ color: col, roughness: 0.45 }));
+  [[2.0,0.85,0.65,0xfef3c7],[1.45,0.7,1.55,0xfffbeb],[0.95,0.55,2.25,0xfef08a]].forEach(([w,h,y,col]) => {
+    const fl = new THREE.Mesh(new THREE.BoxGeometry(w,h,w), new THREE.MeshStandardMaterial({ color: col, roughness: 0.45 }));
     fl.position.y = y; castleGrp.add(fl);
-    const rf = new THREE.Mesh(new THREE.ConeGeometry(w * 0.82, 0.55, 4), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.85, roughness: 0.18 }));
-    rf.position.y = y + h * 0.5 + 0.22; rf.rotation.y = Math.PI / 4; castleGrp.add(rf);
+    const rf = new THREE.Mesh(new THREE.ConeGeometry(w*0.82, 0.55, 4), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.88, roughness: 0.16 }));
+    rf.position.y = y + h*0.5 + 0.22; rf.rotation.y = Math.PI/4; castleGrp.add(rf);
   });
-  castleGrp.position.set(10.0, 0.25, 0.6);
-  scene.add(castleGrp);
+  castleGrp.position.set(10.0, 0.25, 0.6); scene.add(castleGrp);
 
-  // 流れる3Dふわふわ雲
+  // 立体雲
   for (let i = 0; i < 8; i++) {
     const cg = new THREE.Group();
     for (let j = 0; j < 3; j++) {
-      const puff = new THREE.Mesh(new THREE.SphereGeometry(0.95 + (j===1?0.25:0), 10, 10), new THREE.MeshLambertMaterial({ color: 0xffffff }));
-      puff.position.set((j - 1) * 0.95, j === 1 ? 0.25 : 0, 0);
-      cg.add(puff);
+      const puff = new THREE.Mesh(new THREE.SphereGeometry(1.0 + (j===1?0.3:0), 12, 12), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, transparent: true, opacity: 0.9 }));
+      puff.position.set((j-1)*1.0, j===1?0.25:0, 0); cg.add(puff);
     }
-    cg.position.set(-22 + i * 6.5, 10.5 + (i % 3) * 1.5, -14 - (i % 2) * 6);
-    scene.add(cg);
-    clouds.push(cg);
+    cg.position.set(-22 + i*6.5, 11 + (i%3)*1.5, -14 - (i%2)*6);
+    scene.add(cg); clouds.push(cg);
   }
 
   // 桜＆森林
-  [[-10.5, 2.2], [-5.2, 5.4], [7.2, -5.2], [9.5, 3.8], [-2.2, -6.0], [4.2, 6.2], [-8.2, -0.8], [0.5, 5.8]].forEach(([tx, tz], i) => {
-    const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.22, 0.95, 8), new THREE.MeshStandardMaterial({ color: 0x713f12, roughness: 0.9 }));
-    tr.position.set(tx, 0.65, tz); scene.add(tr);
-    const lv = new THREE.Mesh(new THREE.DodecahedronGeometry(0.76), new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0xf472b6 : 0x16a34a, roughness: 0.72 }));
-    lv.position.set(tx, 1.42, tz); lv.castShadow = true; scene.add(lv);
+  [[-10.5,2.2],[-5.2,5.4],[7.2,-5.2],[9.5,3.8],[-2.2,-6.0],[4.2,6.2],[-8.2,-0.8],[0.5,5.8]].forEach(([tx,tz],i) => {
+    const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.14,0.22,0.95,8), new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.9 }));
+    tr.position.set(tx,0.65,tz); scene.add(tr);
+    const lv = new THREE.Mesh(new THREE.DodecahedronGeometry(0.78), new THREE.MeshStandardMaterial({ color: i%2===0?0xf472b6:0x15803d, roughness: 0.78 }));
+    lv.position.set(tx,1.42,tz); lv.castShadow = true; scene.add(lv);
   });
 
-  // すごろく3D線路カーブ
+  // 線路＆枕木＆赤いトラス鉄橋
   trackCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-10.5, 0.30, 4.5),
-    new THREE.Vector3(-6.0,  0.30, 5.2),
-    new THREE.Vector3(-1.5,  0.30, 2.2),
-    new THREE.Vector3( 3.2,  0.30, 4.4),
-    new THREE.Vector3( 8.2,  0.30, 1.5),
-    new THREE.Vector3( 7.0,  0.30, -3.5),
-    new THREE.Vector3( 1.2,  0.30, -4.6),
-    new THREE.Vector3(-3.5,  0.30, -2.5)
+    new THREE.Vector3(-10.5, 0.30, 4.5), new THREE.Vector3(-6.0, 0.30, 5.2),
+    new THREE.Vector3(-1.5, 0.30, 2.2),  new THREE.Vector3(3.2, 0.30, 4.4),
+    new THREE.Vector3(8.2, 0.30, 1.5),   new THREE.Vector3(7.0, 0.30, -3.5),
+    new THREE.Vector3(1.2, 0.30, -4.6),  new THREE.Vector3(-3.5, 0.30, -2.5)
   ]);
 
-  // 枕木＋金属レール＋赤い3Dトラス鉄橋アーチ！
   const sleeperGeo = new THREE.BoxGeometry(0.8, 0.08, 0.16);
-  const sleeperMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.9 });
+  const sleeperMat = new THREE.MeshStandardMaterial({ color: 0x4a2c15, roughness: 0.92 });
   for (let i = 0; i < 66; i++) {
-    const t = i / 65;
-    const pt = trackCurve.getPoint(t);
-    const nxt = trackCurve.getPoint(Math.min(0.999, t + 0.005));
+    const t = i / 65, pt = trackCurve.getPoint(t), nxt = trackCurve.getPoint(Math.min(0.999, t+0.005));
     const sl = new THREE.Mesh(sleeperGeo, sleeperMat);
-    sl.position.set(pt.x, 0.29, pt.z);
-    sl.lookAt(nxt.x, 0.29, nxt.z);
-    scene.add(sl);
-    // t=0.40〜0.50区間に赤い3D鉄橋アーチを架設！
+    sl.position.set(pt.x, 0.29, pt.z); sl.lookAt(nxt.x, 0.29, nxt.z); scene.add(sl);
     if (i >= 25 && i <= 32 && i % 2 === 0) {
-      const arch = new THREE.Mesh(
-        new THREE.TorusGeometry(0.92, 0.075, 6, 14, Math.PI),
-        new THREE.MeshStandardMaterial({ color: 0xdc2626, metalness: 0.5, roughness: 0.35 })
-      );
-      arch.position.set(pt.x, 0.35, pt.z);
-      arch.lookAt(nxt.x, 0.35, nxt.z);
-      arch.rotateY(Math.PI / 2);
-      scene.add(arch);
+      const arch = new THREE.Mesh(new THREE.TorusGeometry(0.92, 0.075, 6, 14, Math.PI), new THREE.MeshStandardMaterial({ color: 0xb91c1c, metalness: 0.55, roughness: 0.32 }));
+      arch.position.set(pt.x, 0.35, pt.z); arch.lookAt(nxt.x, 0.35, nxt.z); arch.rotateY(Math.PI/2); scene.add(arch);
     }
   }
-  scene.add(new THREE.Mesh(
-    new THREE.TubeGeometry(trackCurve, 90, 0.11, 8, false),
-    new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85, roughness: 0.25 })
-  ));
+  scene.add(new THREE.Mesh(new THREE.TubeGeometry(trackCurve, 90, 0.11, 8, false), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.88, roughness: 0.22 })));
 
-  // 桃鉄マス（青・赤・黄）
   const tileCols = [0x2563eb, 0xfacc15, 0x2563eb, 0xef4444, 0x2563eb, 0xfacc15, 0xef4444];
   for (let i = 0; i < 24; i++) {
     const pt = trackCurve.getPoint(i / 23);
-    const tile = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.68, 0.14, 18), new THREE.MeshStandardMaterial({ color: tileCols[i % tileCols.length], roughness: 0.4 }));
+    const tile = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.68, 0.14, 18), new THREE.MeshStandardMaterial({ color: tileCols[i % tileCols.length], roughness: 0.35 }));
     tile.position.set(pt.x, 0.30, pt.z); scene.add(tile);
   }
   STATION_TS.forEach((t, idx) => {
     const pt = trackCurve.getPoint(t);
     const isGoal = idx === 2, isHell = idx === 3;
-    const pad = new THREE.Mesh(
-      new THREE.CylinderGeometry(1.15, 1.25, 0.24, 24),
-      new THREE.MeshStandardMaterial({ color: isGoal ? 0xfacc15 : (isHell ? 0x991b1b : 0xf8fafc), metalness: isGoal ? 0.8 : 0.15, roughness: 0.28 })
-    );
+    const pad = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.25, 0.24, 24), new THREE.MeshStandardMaterial({ color: isGoal ? 0xfacc15 : (isHell ? 0x991b1b : 0xf8fafc), metalness: isGoal ? 0.85 : 0.15, roughness: 0.25 }));
     pad.position.set(pt.x, 0.32, pt.z); scene.add(pad);
   });
 
-  // リアル3D SL機関車＋光線ヘッドライト＋2両客車
+  // リアル金属質感 SL機関車＋光線ヘッドライト＋暖色窓の客車
   trainGroup = new THREE.Group();
-  const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.45, 2.15), new THREE.MeshStandardMaterial({ color: 0xb91c1c, metalness: 0.35, roughness: 0.4 }));
+  const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.45, 2.15), new THREE.MeshStandardMaterial({ color: 0xb91c1c, metalness: 0.45, roughness: 0.35 }));
   chassis.position.y = 0.56; chassis.castShadow = true; trainGroup.add(chassis);
-
-  const boiler = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 1.45, 20), new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.8, roughness: 0.22 }));
-  boiler.rotation.x = Math.PI / 2; boiler.position.set(0, 0.96, 0.52); boiler.castShadow = true; trainGroup.add(boiler);
-
+  const boiler = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 1.45, 24), new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.88, roughness: 0.2 }));
+  boiler.rotation.x = Math.PI/2; boiler.position.set(0, 0.96, 0.52); boiler.castShadow = true; trainGroup.add(boiler);
   [0.15, 0.65, 1.05].forEach(bz => {
-    const band = new THREE.Mesh(new THREE.TorusGeometry(0.47, 0.035, 8, 20), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.9, roughness: 0.15 }));
+    const band = new THREE.Mesh(new THREE.TorusGeometry(0.47, 0.035, 8, 24), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.92, roughness: 0.14 }));
     band.position.set(0, 0.96, bz); trainGroup.add(band);
   });
-
-  // ヘッドライト＋前方ライトビーム円錐！
   const headlamp = new THREE.Mesh(new THREE.SphereGeometry(0.19, 12, 12), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
   headlamp.position.set(0, 1.05, 1.26); trainGroup.add(headlamp);
-  const beam = new THREE.Mesh(
-    new THREE.ConeGeometry(0.85, 2.8, 16, 1, true),
-    new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.18, side: THREE.DoubleSide })
-  );
-  beam.rotation.x = -Math.PI / 2; beam.position.set(0, 0.95, 2.65); trainGroup.add(beam);
+  const beam = new THREE.Mesh(new THREE.ConeGeometry(0.9, 3.0, 16, 1, true), new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.20, side: THREE.DoubleSide }));
+  beam.rotation.x = -Math.PI/2; beam.position.set(0, 0.95, 2.75); trainGroup.add(beam);
 
-  const chimney = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.15, 0.72, 14), new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.75, roughness: 0.22 }));
+  const chimney = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.15, 0.72, 14), new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.8, roughness: 0.2 }));
   chimney.position.set(0, 1.52, 0.92); trainGroup.add(chimney);
-
   const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.16, 1.12, 0.92), new THREE.MeshStandardMaterial({ color: 0xfde047, roughness: 0.35 }));
   cabin.position.set(0, 1.22, -0.48); cabin.castShadow = true; trainGroup.add(cabin);
   const cabinRoof = new THREE.Mesh(new THREE.BoxGeometry(1.28, 0.14, 1.08), new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.4 }));
   cabinRoof.position.set(0, 1.82, -0.48); trainGroup.add(cabinRoof);
 
   [[-0.58,-0.65],[0.58,-0.65],[-0.58,0.05],[0.58,0.05],[-0.58,0.72],[0.58,0.72]].forEach(([wx,wz]) => {
-    const w = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.14, 14), new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.8, roughness: 0.2 }));
-    w.rotation.z = Math.PI / 2; w.position.set(wx, 0.34, wz); trainGroup.add(w); trainWheels.push(w);
+    const w = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.14, 14), new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.85, roughness: 0.2 }));
+    w.rotation.z = Math.PI/2; w.position.set(wx, 0.34, wz); trainGroup.add(w); trainWheels.push(w);
   });
 
-  // 連結客車
-  const cBody = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.92, 1.55), new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.35 }));
+  // 暖色ウィンドウ付き豪華客車
+  const cBody = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.92, 1.55), new THREE.MeshStandardMaterial({ color: 0x1d4ed8, metalness: 0.25, roughness: 0.35 }));
   cBody.position.set(0, 0.82, -2.05); cBody.castShadow = true; trainGroup.add(cBody);
+  const cWin = new THREE.Mesh(new THREE.BoxGeometry(1.10, 0.32, 1.15), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+  cWin.position.set(0, 0.92, -2.05); trainGroup.add(cWin);
   const cRoof = new THREE.Mesh(new THREE.BoxGeometry(1.14, 0.14, 1.65), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 }));
   cRoof.position.set(0, 1.32, -2.05); trainGroup.add(cRoof);
 
   for (let i = 0; i < 9; i++) {
-    const puff = new THREE.Mesh(new THREE.SphereGeometry(0.22 + i * 0.04, 10, 10), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8 }));
+    const puff = new THREE.Mesh(new THREE.SphereGeometry(0.22 + i*0.04, 10, 10), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.82 }));
     puff.userData = { phase: i / 9 }; trainGroup.add(puff); trainSmoke.push(puff);
   }
   scene.add(trainGroup);
 
-  // 3D 巨大サイコロ
-  const diceMats = [1, 6, 2, 5, 3, 4].map(n => new THREE.MeshStandardMaterial({ map: makeDiceTexture(n), roughness: 0.25, metalness: 0.1 }));
-  diceMesh = new THREE.Mesh(new THREE.BoxGeometry(2.3, 2.3, 2.3), diceMats);
-  diceMesh.visible = false;
-  scene.add(diceMesh);
+  // 3D サイコロ
+  diceMesh = new THREE.Mesh(new THREE.BoxGeometry(2.3, 2.3, 2.3), [1,6,2,5,3,4].map(n => new THREE.MeshStandardMaterial({ map: makeDiceTexture(n), roughness: 0.22, metalness: 0.12 })));
+  diceMesh.visible = false; scene.add(diceMesh);
 
   // 3D キングボンビー
   bonbyGroup = new THREE.Group();
@@ -925,42 +1053,38 @@ function initThree() {
     eye.position.set(ex, 0.32, 1.0); bonbyGroup.add(eye);
   });
   [-0.68, 0.68].forEach(hx => {
-    const horn = new THREE.Mesh(new THREE.ConeGeometry(0.26, 1.3, 10), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.75, roughness: 0.2 }));
+    const horn = new THREE.Mesh(new THREE.ConeGeometry(0.26, 1.3, 10), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.8, roughness: 0.18 }));
     horn.position.set(hx, 1.24, 0.1); horn.rotation.z = hx < 0 ? 0.48 : -0.48; bonbyGroup.add(horn);
   });
   const bRing1 = new THREE.Mesh(new THREE.TorusGeometry(1.78, 0.12, 8, 28), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
-  bRing1.rotation.x = Math.PI / 2; bonbyGroup.add(bRing1);
+  bRing1.rotation.x = Math.PI/2; bonbyGroup.add(bRing1);
   const bRing2 = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.08, 8, 28), new THREE.MeshBasicMaterial({ color: 0xf97316 }));
-  bRing2.rotation.x = Math.PI / 3; bonbyGroup.add(bRing2);
-  bonbyGroup.visible = false;
-  scene.add(bonbyGroup);
+  bRing2.rotation.x = Math.PI/3; bonbyGroup.add(bRing2);
+  bonbyGroup.visible = false; scene.add(bonbyGroup);
 
-  // 3D 黄金の王冠
+  // 3D 王冠
   crownGroup = new THREE.Group();
-  const cBand = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.2, 12, 24), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.92, roughness: 0.14, emissive: 0x854d0e }));
-  cBand.rotation.x = Math.PI / 2; crownGroup.add(cBand);
+  const cBand = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.2, 12, 24), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.94, roughness: 0.12, emissive: 0x854d0e }));
+  cBand.rotation.x = Math.PI/2; crownGroup.add(cBand);
   for (let i = 0; i < 6; i++) {
-    const ang = (i / 6) * Math.PI * 2;
-    const sp = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.88, 8), new THREE.MeshStandardMaterial({ color: 0xfde047, metalness: 0.92, roughness: 0.1 }));
+    const ang = (i/6)*Math.PI*2;
+    const sp = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.88, 8), new THREE.MeshStandardMaterial({ color: 0xfde047, metalness: 0.94, roughness: 0.1 }));
     sp.position.set(Math.cos(ang)*0.86, 0.48, Math.sin(ang)*0.86); crownGroup.add(sp);
   }
-  crownGroup.visible = false;
-  scene.add(crownGroup);
+  crownGroup.visible = false; scene.add(crownGroup);
 
-  // 3D 落雷グループ
   lightningGroup = new THREE.Group();
-  lightningGroup.visible = false;
-  scene.add(lightningGroup);
+  lightningGroup.visible = false; scene.add(lightningGroup);
 
-  // 空タップで隠し3D花火＆草弾幕！
+  // 空タップで3D花火＆画面いっぱい草弾幕ラッシュ！
   canvas.addEventListener("pointerdown", () => {
     if (!audioReady) return;
     playFireworkPop();
     spawn3DBurst(
       new THREE.Vector3(trainGroup.position.x + (Math.random()-0.5)*5, 4.5 + Math.random()*2, trainGroup.position.z + (Math.random()-0.5)*3),
-      [0xfacc15, 0xf472b6, 0x38bdf8, 0x4ade80], 45, 0.9
+      [0xfacc15, 0xf472b6, 0x38bdf8, 0x4ade80], 55, 1.0
     );
-    spawnDanmakuBatch(["草ｗｗｗ", "花火たーまやー🎆"], "#fde047");
+    floodFullScreenDanmaku(["草ｗｗｗ", "たーまやー🎆", "神演出きたああ!!", "ｗｗｗｗｗｗｗ", "88888888"], "#fde047", 10);
   });
 
   updateTrainTransform(trainProgress, 0);
@@ -980,7 +1104,6 @@ function updateTrainTransform(t, dt) {
   trainGroup.lookAt(next.x, pos.y, next.z);
   const speed = Math.abs(targetProgress - trainProgress);
   if (trainStalling) {
-    // 3位エンスト暴走ガクガク振動！
     trainGroup.position.y += Math.abs(Math.sin(performance.now() * 0.06)) * 0.35;
     trainGroup.rotation.z = Math.sin(performance.now() * 0.05) * 0.22;
   } else if (speed > 0.002) {
@@ -1002,87 +1125,67 @@ function animateThree() {
   const dt = Math.min(clock.getDelta(), 0.05);
   const elapsed = clock.elapsedTime;
 
-  // リアル海面頂点波アニメーション！
+  // スカイドームゆっくり回転（リアルな雲の流れ）
+  if (skyDome) skyDome.rotation.y += dt * 0.012;
+
+  // 波打つリアル海面
   const posAttr = seaGeo.attributes.position;
   for (let i = 0; i < posAttr.count; i++) {
     const x = posAttr.getX(i), z = posAttr.getZ(i);
-    posAttr.setY(i, Math.sin(x * 0.14 + elapsed * 2.0) * 0.18 + Math.cos(z * 0.12 + elapsed * 1.6) * 0.14);
+    posAttr.setY(i, Math.sin(x * 0.13 + elapsed * 2.1) * 0.20 + Math.cos(z * 0.11 + elapsed * 1.7) * 0.16);
   }
   posAttr.needsUpdate = true;
 
-  // 流れる3D雲
   clouds.forEach((c, idx) => {
-    c.position.x += dt * (0.45 + (idx % 3) * 0.15);
+    c.position.x += dt * (0.45 + (idx%3)*0.15);
     if (c.position.x > 26) c.position.x = -26;
   });
 
-  // 火山脈動＆噴火マグマ弾！
   if (volcanoLava) {
     volcanoLava.scale.setScalar(0.95 + Math.sin(elapsed * 6) * 0.18);
-    if (volcanoErupting && Math.random() < 0.22) {
-      spawn3DBurst(new THREE.Vector3(4.5, 3.6, -6.2), [0xff4500, 0xfacc15, 0xef4444], 6, 0.85);
+    if (volcanoErupting && Math.random() < 0.24) {
+      spawn3DBurst(new THREE.Vector3(4.5, 3.6, -6.2), [0xff4500, 0xfacc15, 0xef4444], 7, 0.9);
     }
   }
-
-  // 3D落雷フェード
   if (lightningTimer > 0) {
     lightningTimer -= dt;
     lightningGroup.visible = Math.sin(elapsed * 80) > -0.3;
     if (lightningTimer <= 0) lightningGroup.visible = false;
   }
 
-  // SL移動
   if (Math.abs(targetProgress - trainProgress) > 0.001) {
     trainProgress += (targetProgress - trainProgress) * Math.min(1, dt * 2.7);
   }
   updateTrainTransform(trainProgress, dt);
+  scene.fog.color.lerp(fogColorTarget, dt * 2.5);
 
-  scene.background.lerp(skyColorTarget, dt * 2.8);
-  scene.fog.color.copy(scene.background);
-
-  // 3D サイコロ
   if (diceSpinning) {
-    diceTimer += dt;
-    diceMesh.visible = true;
+    diceTimer += dt; diceMesh.visible = true;
     diceMesh.position.set(trainGroup.position.x, trainGroup.position.y + 3.4 + Math.abs(Math.sin(diceTimer * 7.8)) * 1.9, trainGroup.position.z);
     diceMesh.rotation.x += dt * 13; diceMesh.rotation.y += dt * 16; diceMesh.rotation.z += dt * 9;
-  } else {
-    diceMesh.visible = false;
-  }
+  } else { diceMesh.visible = false; }
 
-  // 3D キングボンビー
   if (bonbyActive) {
     bonbyGroup.visible = true;
     bonbyDropY += (2.95 - bonbyDropY) * Math.min(1, dt * 4.4);
     bonbyGroup.position.set(trainGroup.position.x, trainGroup.position.y + bonbyDropY + Math.sin(elapsed * 6.5) * 0.32, trainGroup.position.z);
     bonbyGroup.rotation.y += dt * 2.8;
-  } else {
-    bonbyGroup.visible = false;
-  }
+  } else { bonbyGroup.visible = false; }
 
-  // 3D 王冠
   if (crownActive) {
     crownGroup.visible = true;
     crownGroup.position.set(trainGroup.position.x, trainGroup.position.y + 2.85 + Math.sin(elapsed * 4.5) * 0.24, trainGroup.position.z);
     crownGroup.rotation.y += dt * 3.0;
-  } else {
-    crownGroup.visible = false;
-  }
+  } else { crownGroup.visible = false; }
 
-  // 3D パーティクル物理
   for (let i = burstParticles.length - 1; i >= 0; i--) {
     const p = burstParticles[i];
-    p.position.x += p.userData.vx * dt;
-    p.position.y += p.userData.vy * dt;
-    p.position.z += p.userData.vz * dt;
-    p.userData.vy -= 12.5 * dt;
-    p.rotation.x += dt * 8; p.rotation.y += dt * 6;
-    p.userData.life -= dt * 0.85;
-    p.material.opacity = Math.max(0, p.userData.life);
+    p.position.x += p.userData.vx * dt; p.position.y += p.userData.vy * dt; p.position.z += p.userData.vz * dt;
+    p.userData.vy -= 12.5 * dt; p.rotation.x += dt * 8; p.rotation.y += dt * 6;
+    p.userData.life -= dt * 0.85; p.material.opacity = Math.max(0, p.userData.life);
     if (p.userData.life <= 0) { scene.remove(p); burstParticles.splice(i, 1); }
   }
 
-  // ダイナミックカメラ
   if (camMode === "dice") {
     camTargetPos.set(trainGroup.position.x + 2.4, trainGroup.position.y + 5.0, trainGroup.position.z + 7.0);
     camLookAtTarget.set(trainGroup.position.x, trainGroup.position.y + 3.2, trainGroup.position.z);
@@ -1102,8 +1205,37 @@ function animateThree() {
 }
 
 // ============================================================================
-// 4. エフェクトユーティリティ
+// 4. 画面いっぱい超密集弾幕エンジン（全12レーン・常時＆クライマックス洪水！）
 // ============================================================================
+const DANMAKU_LANES = [5, 11, 17, 23, 29, 36, 43, 50, 57, 64, 71, 78, 84];
+let laneCursor = 0;
+
+function floodFullScreenDanmaku(pool, accentColor = "#fde047", totalCount = 32) {
+  const layer = document.getElementById("danmaku-layer");
+  const palette = ["#ffffff", "#fde047", accentColor, "#38bdf8", "#f472b6", "#4ade80"];
+  for (let i = 0; i < totalCount; i++) {
+    setTimeout(() => {
+      const el = document.createElement("div");
+      el.className = "danmaku-item";
+      el.textContent = pool[i % pool.length];
+      const laneTop = DANMAKU_LANES[laneCursor % DANMAKU_LANES.length] + (Math.random() * 2.5 - 1.2);
+      laneCursor++;
+      el.style.top = `${Math.max(4, Math.min(86, laneTop))}%`;
+      el.style.fontSize = `${17 + Math.floor(Math.random() * 17)}px`;
+      el.style.color = palette[Math.floor(Math.random() * palette.length)];
+      el.style.animationDuration = `${3.4 + Math.random() * 2.8}s`;
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 6600);
+    }, i * 115);
+  }
+}
+
+// 待機中・視聴中も画面いっぱいに軽く弾幕が流れ続けるアンビエントエンジン
+setInterval(() => {
+  if (document.getElementById("view-stage").classList.contains("hidden")) return;
+  floodFullScreenDanmaku(AMBIENT_DANMAKU, "#fde047", 4);
+}, 2600);
+
 function showCutin(sub, main, isEvil = false) {
   const b = document.getElementById("cutin-banner");
   b.className = isEvil
@@ -1114,22 +1246,6 @@ function showCutin(sub, main, isEvil = false) {
   setTimeout(() => b.classList.remove("show"), 1750);
 }
 function toggleSpeedlines(on) { document.getElementById("speedlines-overlay").classList.toggle("speedlines-on", on); }
-function spawnDanmakuBatch(lines, color = "#ffffff") {
-  const layer = document.getElementById("danmaku-layer");
-  lines.forEach((txt, idx) => {
-    setTimeout(() => {
-      const el = document.createElement("div");
-      el.className = "danmaku-item";
-      el.textContent = txt;
-      el.style.top = `${12 + ((idx * 13 + Math.random() * 8) % 54)}%`;
-      el.style.fontSize = `${17 + Math.floor(Math.random() * 10)}px`;
-      el.style.color = idx % 3 === 0 ? "#fde047" : (idx % 3 === 1 ? color : "#ffffff");
-      el.style.animationDuration = `${3.9 + Math.random() * 2.1}s`;
-      layer.appendChild(el);
-      setTimeout(() => el.remove(), 6600);
-    }, idx * 310);
-  });
-}
 function triggerFlash(color = "#ffffff") {
   const ov = document.getElementById("flash-overlay");
   ov.style.background = color; ov.style.opacity = "0.9";
@@ -1142,13 +1258,13 @@ function triggerShake() {
 function fireConfetti(isKing) {
   if (typeof confetti !== "function") return;
   confetti({
-    particleCount: isKing ? 160 : 65, spread: isKing ? 110 : 70, origin: { y: 0.56 },
+    particleCount: isKing ? 170 : 75, spread: isKing ? 115 : 75, origin: { y: 0.56 },
     colors: isKing ? ["#facc15", "#f59e0b", "#fff", "#fb7185"] : ["#38bdf8", "#facc15", "#4ade80"]
   });
 }
 
 // ============================================================================
-// 5. メイン発表シーケンス（2→3→1→5→4位＋爆笑ハプニング乱入）
+// 5. メイン発表シーケンス（2→3→1→5→4位）
 // ============================================================================
 let currentStep = -1, isAnimating = false, autoPlay = true, autoTimer = null;
 function clearAutoTimer() { if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; } }
@@ -1176,7 +1292,7 @@ async function runRevealStep(stepIdx) {
 
   bonbyActive = false; crownActive = false; trainStalling = false; volcanoErupting = false;
   smokeColor = 0xffffff;
-  skyColorTarget.setHex(0x38bdf8);
+  setSkyMode("day");
   camMode = "dice";
   targetProgress = STATION_TS[stepIdx];
   diceSpinning = true; diceTimer = 0;
@@ -1191,12 +1307,12 @@ async function runRevealStep(stepIdx) {
   dramaBox.classList.remove("hidden");
   fakeWrap.classList.add("hidden");
   dramaStatus.textContent = `🚂 第${st.rank}位の駅へ出発進行!! 🎲サイコロ回転中!!`;
-  playSteamWhistleAndChug();
-  speakAnnouncer(`出発進行！続いては第${st.rank}位の発表です！サイコロが回っています！`, 1.2, 1.15);
-  spawnDanmakuBatch([`第${st.rank}位くるぞおおお!!`, "汽笛カッコよすぎ🚂", "誰だ誰だ！？"], "#fde047");
+  playRealisticSteamTrain();
+  speakAnnouncer(`出発進行！続いては第${st.rank}位の発表です！サイコロが回っています！`, 1.18, 1.12);
+  floodFullScreenDanmaku([`第${st.rank}位くるぞおおお!!`, "汽笛リアルすぎ🚂", "誰だ誰だ！？", "ドキドキするうう", "サイコロ回れええ🎲", "ｷﾀ━━━━(ﾟ∀ﾟ)━━━━!!"], "#fde047", 18);
 
   await wait(1550);
-  playDrumrollAndDice();
+  playRealisticDrumroll();
   dramaStatus.textContent = `🥁 ドラムロール!! 第${st.rank}位は……`;
   await wait(950);
 
@@ -1214,8 +1330,8 @@ async function runRevealStep(stepIdx) {
   document.querySelectorAll(".fake-shard-rank").forEach(e => e.textContent = fakeRankText);
   document.querySelectorAll(".fake-shard-name").forEach(e => e.textContent = fakeNameText);
   dramaStatus.textContent = `⚡ 速報!! 第${st.rank}位は ${st.fakeName}…!?`;
-  playFanfareNormal();
-  speakAnnouncer(`第${st.rank}位は、${st.fakeName}！……かと思いきや！？`, 1.25, 1.2);
+  playRealisticNormalFanfare();
+  speakAnnouncer(`第${st.rank}位は、${st.fakeName}！……かと思いきや！？`, 1.22, 1.15);
 
   await wait(1350);
 
@@ -1225,77 +1341,61 @@ async function runRevealStep(stepIdx) {
   shardL.classList.remove("hidden"); shardR.classList.remove("hidden");
   shardL.classList.add("shard-l"); shardR.classList.add("shard-r");
   toggleSpeedlines(true);
-  playShatterAndCrowdGasp();
+  playRealisticShatter();
   triggerFlash(st.rank === 5 ? "#ef4444" : "#ffffff");
   triggerShake();
   spawn3DBurst(
     new THREE.Vector3(trainGroup.position.x, trainGroup.position.y + 2.2, trainGroup.position.z),
-    st.rank === 5 ? [0xef4444, 0x9333ea, 0xf97316] : [0xfacc15, 0x38bdf8, 0xffffff], 90
+    st.rank === 5 ? [0xef4444, 0x9333ea, 0xf97316] : [0xfacc15, 0x38bdf8, 0xffffff], 95
   );
 
   await wait(680);
   dramaBox.classList.add("hidden");
 
-  // 個別爆笑ハプニング＆3Dクライマックス演出!!
+  // 個別爆笑ハプニング＆リアル背景切替＆画面いっぱい弾幕大洪水!!
   showCutin(st.cutinSub, st.cutinMain, st.rank >= 4 || st.gagEvent === "stall");
-  speakAnnouncer(st.voiceLine, st.rank === 5 ? 1.22 : 1.15, st.rank === 5 ? 0.90 : 1.15);
+  speakAnnouncer(st.voiceLine, st.rank === 5 ? 1.18 : 1.12, st.rank === 5 ? 0.90 : 1.10);
 
   if (st.gagEvent === "fireworks") {
-    // 1位：銀河鉄道黄金ナイト＋3D打ち上げ花火3連発!!
-    skyColorTarget.setHex(0x1e1b4b);
+    setSkyMode("galaxy");
     camMode = "hero";
     crownActive = true;
-    playFanfareKing();
+    playRealisticKingFanfare();
     fireConfetti(true);
-    [0, 500, 1000].forEach((ms, k) => setTimeout(() => {
+    [0, 520, 1040].forEach((ms, k) => setTimeout(() => {
       playFireworkPop();
-      spawn3DBurst(
-        new THREE.Vector3(trainGroup.position.x + (k-1)*2.6, 5.2 + k*0.5, trainGroup.position.z - 1.0),
-        [0xfacc15, 0xfde047, 0xfb7185, 0x38bdf8], 90, 1.25
-      );
+      spawn3DBurst(new THREE.Vector3(trainGroup.position.x + (k-1)*2.6, 5.2 + k*0.5, trainGroup.position.z - 1.0), [0xfacc15, 0xfde047, 0xfb7185, 0x38bdf8], 95, 1.3);
       if (k === 1) fireConfetti(true);
     }, ms));
   } else if (st.gagEvent === "volcano") {
-    // 5位：3D落雷直撃＋火山大噴火＋キングボンビー降臨＋ズコーッ!!
-    skyColorTarget.setHex(0x2b0505);
+    setSkyMode("storm");
     camMode = "bonby";
-    bonbyActive = true;
-    bonbyDropY = 16;
-    volcanoErupting = true;
-    smokeColor = 0x111111;
+    bonbyActive = true; bonbyDropY = 16; volcanoErupting = true; smokeColor = 0x111111;
     document.getElementById("storm-vignette").style.opacity = "1";
     trigger3DLightning(trainGroup.position);
-    playBonbyDoom();
-    triggerFlash("#dc2626");
-    triggerShake();
+    playRealisticThunderBonby();
+    triggerFlash("#dc2626"); triggerShake();
     setTimeout(() => trigger3DLightning(trainGroup.position), 750);
   } else if (st.gagEvent === "stall") {
-    // 3位：SLエンスト黒煙暴走＋ズコーッ!!
-    skyColorTarget.setHex(0x475569);
     camMode = "hero";
-    trainStalling = true;
-    smokeColor = 0x1e293b;
-    playZukoTrombone();
-    triggerShake();
+    trainStalling = true; smokeColor = 0x1e293b;
+    playZukoTrombone(); triggerShake();
     setTimeout(() => { trainStalling = false; }, 2200);
   } else if (st.gagEvent === "pass") {
-    // 4位：確率0点チーン…＋ボンビーすれ違い！
-    skyColorTarget.setHex(0x7c2d12);
+    setSkyMode("storm");
     camMode = "bonby";
-    bonbyActive = true;
-    bonbyDropY = 10;
+    bonbyActive = true; bonbyDropY = 10;
     playChinBell();
     setTimeout(() => playZukoTrombone(), 550);
   } else {
-    // 2位：爽快エクスプレス！
-    skyColorTarget.setHex(0x0ea5e9);
     camMode = "hero";
-    playFanfareNormal();
+    playRealisticNormalFanfare();
     fireConfetti(false);
   }
 
   setTimeout(() => toggleSpeedlines(false), 1850);
-  spawnDanmakuBatch(st.danmaku, st.rank === 5 ? "#fca5a5" : "#fde047");
+  // 画面を埋め尽くす超大量弾幕（36発!!）
+  floodFullScreenDanmaku(st.danmaku, st.rank === 5 ? "#fca5a5" : "#fde047", 36);
   renderRevealCard(st, stepIdx);
   isAnimating = false;
 
@@ -1346,11 +1446,9 @@ function renderRevealCard(st, stepIdx) {
     : "rounded-xl p-2.5 text-xs sm:text-sm font-black leading-snug mb-3 bg-white/80 border border-amber-400 text-amber-950";
 
   const btnNext = document.getElementById("btn-next");
-  if (stepIdx < REVEAL_ORDER.length - 1) {
-    btnNext.textContent = `🚂 次は 第${STUDENTS[REVEAL_ORDER[stepIdx + 1]].rank}位 の駅へ出発!!`;
-  } else {
-    btnNext.textContent = "🎉 最終決算＆グラフを見る!!";
-  }
+  btnNext.textContent = stepIdx < REVEAL_ORDER.length - 1
+    ? `🚂 次は 第${STUDENTS[REVEAL_ORDER[stepIdx + 1]].rank}位 の駅へ出発!!`
+    : "🎉 最終決算＆グラフを見る!!";
   updateAutoBtn();
 }
 
@@ -1361,8 +1459,9 @@ function showFinale() {
   const f = document.getElementById("finale-card");
   f.classList.remove("hidden");
   bonbyActive = false; volcanoErupting = false; crownActive = true; camMode = "follow";
-  skyColorTarget.setHex(0x38bdf8);
-  speakAnnouncer("全5名の決算が出揃いました！優勝は若山社長！最下位の横井社長は今すぐ罰ゲーム決定戦へお進みください！", 1.15, 1.12);
+  setSkyMode("day");
+  speakAnnouncer("全5名の決算が出揃いました！優勝は若山社長！最下位の横井社長は今すぐ罰ゲーム決定戦へお進みください！", 1.12, 1.08);
+  floodFullScreenDanmaku(["888888888888!!", "若山社長おめでとう👑", "横井社長罰ゲーム確定😈", "神回だったｗｗｗ", "第10回も楽しみ!!"], "#fde047", 28);
 
   document.getElementById("finale-ranking-list").innerHTML = STUDENTS.map(s => `
     <div class="flex items-center justify-between px-3 py-1.5 rounded-xl ${s.rank===1 ? 'bg-yellow-300/90 border-2 border-amber-600' : s.rank===5 ? 'bg-red-100 border-2 border-red-400' : 'bg-white/80 border border-amber-300'}">
@@ -1418,7 +1517,7 @@ function buildCharts() {
 }
 
 // ============================================================================
-// 7. キングボンビー罰ゲームルーレット（3D落雷＆噴火＆生実況）
+// 7. キングボンビー罰ゲームルーレット
 // ============================================================================
 let spinningPenalty = false;
 function initPenaltyList() {
@@ -1433,11 +1532,11 @@ async function spinPenalty() {
   const txt = document.getElementById("roulette-text");
   tag.textContent = "😈 キングボンビーが運命を選択中…!!";
   bonbyActive = true; volcanoErupting = true; camMode = "bonby";
-  skyColorTarget.setHex(0x2b0505);
+  setSkyMode("storm");
   document.getElementById("storm-vignette").style.opacity = "1";
   toggleSpeedlines(true);
-  playDrumrollAndDice();
-  speakAnnouncer("キングボンビーの悪行ルーレット、スタート！運命の罰ゲームはどれだ！？", 1.25, 0.95);
+  playRealisticDrumroll();
+  speakAnnouncer("キングボンビーの悪行ルーレット、スタート！運命の罰ゲームはどれだ！？", 1.2, 0.94);
 
   for (let i = 0; i < 22; i++) {
     txt.textContent = PENALTIES[Math.floor(Math.random() * PENALTIES.length)];
@@ -1447,13 +1546,12 @@ async function spinPenalty() {
   tag.textContent = "🔥 悪行決定!! 執行せよ!! 🔥";
   txt.textContent = chosen;
   trigger3DLightning(trainGroup.position);
-  playBonbyDoom();
-  triggerFlash("#ef4444");
-  triggerShake();
+  playRealisticThunderBonby();
+  triggerFlash("#ef4444"); triggerShake();
   showCutin("⚡ KING BONBY PENALTY!!", "罰ゲーム決定!! 執行せよ!!", true);
-  speakAnnouncer(`決定しました！横井社長の罰ゲームは、${chosen.replace(/^[^\u3040-\u9FFF]+/, "")}`, 1.15, 0.95);
-  spawn3DBurst(new THREE.Vector3(trainGroup.position.x, 3.0, trainGroup.position.z), [0xef4444, 0x9333ea, 0xfacc15], 100);
-  spawnDanmakuBatch(["罰ゲーム決定ｗｗｗ", "キングボンビー容赦ねぇ!!", "今すぐ執行だああ🔥"], "#fca5a5");
+  speakAnnouncer(`決定しました！横井社長の罰ゲームは、${chosen.replace(/^[^\u3040-\u9FFF]+/, "")}`, 1.12, 0.94);
+  spawn3DBurst(new THREE.Vector3(trainGroup.position.x, 3.0, trainGroup.position.z), [0xef4444, 0x9333ea, 0xfacc15], 110);
+  floodFullScreenDanmaku(["罰ゲーム決定ｗｗｗ", "キングボンビー容赦ねぇ!!", "今すぐ執行だああ🔥", "草草草草草", "逃げ場なし😈"], "#fca5a5", 32);
   setTimeout(() => toggleSpeedlines(false), 1600);
   spinningPenalty = false;
 }
@@ -1476,6 +1574,8 @@ function switchView(name) {
 window.addEventListener("DOMContentLoaded", () => {
   initThree();
   initPenaltyList();
+  // 開いた瞬間から画面いっぱいに歓迎弾幕を流す！
+  setTimeout(() => floodFullScreenDanmaku(AMBIENT_DANMAKU, "#fde047", 14), 400);
 
   document.getElementById("btn-voice").addEventListener("click", () => {
     voiceOn = !voiceOn;
